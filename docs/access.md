@@ -15,12 +15,28 @@ Previously the application had one signed-in account type for both play and admi
 
 The CMS login is public. Protected pages and subsequent Livewire requests require panel authorization. Resource checks also require panel access before applying model policies. Dashboard writes use the signed-in user's relationships and policies. Public season statistics and game rules are unchanged.
 
-## First deployment
+## First deployment and recovery
 
-1. Obtain release and schema approval. Privately verify the intended operator's existing account ID and control of that account. Confirm trusted console access and a recovery operator. If either identity or console access is uncertain, defer deployment or accept a documented period with no CMS access.
-2. Back up the database. Rehearse on a disposable copy with synthetic accounts. Review pending migrations before applying the approved migration through the normal release procedure. It adds a non-null boolean users.is_admin defaulting to false. No player is automatically selected. Existing and new accounts start without CMS access.
-3. While switching releases, keep the old application out of service during the cutover. From the new release on a trusted interactive console, run `php artisan parki:admin <verified-user-id> grant`. Confirm the environment and ID privately. Never infer authority from signup order or a public display name. If interactive access is unavailable, arrange a supervised console session with the authorized operator.
-4. Verify the administrator can open the CMS and an ordinary player can use the dashboard but cannot enter the CMS. Confirm standings and own-record changes still work before resuming service. Keep a private audit record of grants and revocations.
-5. Use `php artisan parki:admin <verified-user-id> revoke` to remove access. Verify a replacement before revoking or deleting the last administrator. The console remains available for recovery even when no administrator exists.
+1. Obtain release and migration approval. Privately verify account control. In an authorized private Users view, match the exact existing login to one record and read the numeric ID from its edit page without saving. Alternatively use a trusted, read-only database session with a bound login parameter and return only the ID. Keep the address out of commands, logs, tickets and screenshots. Stop if there is no unique match. Never create a replacement account.
+2. Verify the Cloud application, environment, database binding and deployed revision. Run `php artisan env` to check the actual Laravel environment, which may differ from the Cloud label. Check `php artisan migrate:status`. Back up and review pending migrations before applying any approved schema changes. The users.is_admin migration defaults every account to false. If already applied, leave it in place.
+3. Plan a controlled cutover with a trusted recovery operator. Keep the old application out of service during the switch. Confirm the new release is active, check `php artisan help parki:admin` and privately recheck the account ID. For first setup, verify there are no existing administrators and serialize provisioning. If only the intended account already has access, skip the grant. Stop and investigate unexpected assignments.
+4. Use one of the methods below. Verify privately that exactly the selected ID has is_admin set. Confirm CMS access with a fresh administrator login and confirm a regular player can use the dashboard but cannot enter the CMS. Verify the public standings before resuming service. If verification fails, keep the release gated and use the trusted operator channel for recovery. A missing administrator does not prevent console access.
+5. Keep a private audit record. To remove access replace `grant` with `revoke` using the same confirmation requirements. Verify a replacement before revoking or deleting the last administrator.
 
-Rolling back the column removes all designations. Prefer retaining the additive column and fixing forward. An earlier release lacks the new access boundary, so keep CMS access unavailable if reverting the application until the boundary is restored.
+### Trusted interactive terminal
+
+Run `php artisan parki:admin ID grant` with the verified numeric ID, then check the ID and environment in the confirmation prompt.
+
+### Laravel Cloud Commands
+
+Use the selected environment's Commands interface for a one-time operation. The [Cloud CLI](https://laravel.com/blog/laravel-cloud-cli-deploy-manage-apps-terminal) also supports command submission and monitoring. Do not assume remote stdin or a terminal is available. Commands and results may be retained. Never put this operation into a deploy hook.
+
+Replace ID with the verified positive decimal ID, re-enter it independently in CONFIRMED_ID and replace EXPECTED_ENV with the exact current Laravel environment. The placeholders intentionally fail validation.
+
+```sh
+php artisan parki:admin ID grant --no-interaction --confirm-id=CONFIRMED_ID --confirm-environment=EXPECTED_ENV
+```
+
+Do not pass an environment override. Check completion and independently verify the result before retrying. The command changes one existing account only. It does not enforce a one-administrator limit or replace the first-setup checks above.
+
+Rolling back the column removes all designations. Prefer retaining the additive column and fixing forward. Releases predating the access boundary require separate CMS restrictions if restored.
