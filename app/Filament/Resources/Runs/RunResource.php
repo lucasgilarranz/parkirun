@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Runs;
 
+use App\Filament\AdminResource;
 use App\Filament\Resources\Runs\Pages\CreateRun;
 use App\Filament\Resources\Runs\Pages\EditRun;
 use App\Filament\Resources\Runs\Pages\ListRuns;
@@ -9,12 +10,11 @@ use App\Filament\Resources\Runs\Schemas\RunForm;
 use App\Filament\Resources\Runs\Tables\RunsTable;
 use App\Models\Run;
 use BackedEnum;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
-class RunResource extends Resource
+class RunResource extends AdminResource
 {
     protected static ?string $model = Run::class;
 

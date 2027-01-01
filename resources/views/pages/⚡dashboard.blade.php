@@ -116,15 +116,18 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         $goal = Auth::user()->goal;
 
         if ($goal instanceof Goal) {
+            Gate::authorize('update', $goal);
             $goal->update([
                 'open_season_target_km' => $validated['openSeasonTarget'],
                 'closed_season_target_km' => $validated['closedSeasonTarget'],
             ]);
         } else {
+            Gate::authorize('create', Goal::class);
             Auth::user()->goal()->create([
                 'open_season_target_km' => $validated['openSeasonTarget'],
                 'closed_season_target_km' => $validated['closedSeasonTarget'],
             ]);
+            Auth::user()->unsetRelation('goal');
         }
 
         $this->refreshData($statsService);

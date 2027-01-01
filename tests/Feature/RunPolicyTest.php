@@ -40,7 +40,7 @@ class RunPolicyTest extends TestCase
         $this->assertTrue($owner->can('update', $run));
     }
 
-    public function test_non_owner_can_update_another_users_run_when_filament_panel_is_active(): void
+    public function test_non_owner_cannot_update_another_users_run_when_filament_panel_is_active(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -50,7 +50,7 @@ class RunPolicyTest extends TestCase
 
         $this->actingAs($other);
 
-        $this->assertTrue($other->can('update', $run));
+        $this->assertFalse($other->can('update', $run));
     }
 
     public function test_non_owner_cannot_delete_another_users_run_outside_filament(): void
@@ -64,7 +64,7 @@ class RunPolicyTest extends TestCase
         $this->assertFalse($other->can('delete', $run));
     }
 
-    public function test_non_owner_can_delete_another_users_run_when_filament_panel_is_active(): void
+    public function test_non_owner_cannot_delete_another_users_run_when_filament_panel_is_active(): void
     {
         $owner = User::factory()->create();
         $other = User::factory()->create();
@@ -74,6 +74,6 @@ class RunPolicyTest extends TestCase
 
         $this->actingAs($other);
 
-        $this->assertTrue($other->can('delete', $run));
+        $this->assertFalse($other->can('delete', $run));
     }
 }

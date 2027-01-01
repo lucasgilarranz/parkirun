@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Goals;
 
+use App\Filament\AdminResource;
 use App\Filament\Resources\Goals\Pages\CreateGoal;
 use App\Filament\Resources\Goals\Pages\EditGoal;
 use App\Filament\Resources\Goals\Pages\ListGoals;
@@ -9,12 +10,11 @@ use App\Filament\Resources\Goals\Schemas\GoalForm;
 use App\Filament\Resources\Goals\Tables\GoalsTable;
 use App\Models\Goal;
 use BackedEnum;
-use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
-class GoalResource extends Resource
+class GoalResource extends AdminResource
 {
     protected static ?string $model = Goal::class;
 
