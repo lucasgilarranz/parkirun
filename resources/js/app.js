@@ -1,8 +1,6 @@
-import Alpine from 'alpinejs';
 import Chart from 'chart.js/auto';
 
 window.Chart = Chart;
-window.Alpine = Alpine;
 
 const targetLinePlugin = {
     id: 'targetLine',
@@ -25,42 +23,38 @@ const targetLinePlugin = {
     },
 };
 
-Alpine.data('chart', (config) => ({
-    chart: null,
+function chart(config) {
+    // Keep Chart.js instances outside Alpine's reactive proxies.
+    let instance;
 
-    init() {
-        const { type, data, options } = config;
-        const targetLine = config.targetLine ?? data?.targetLine;
+    return {
+        init() {
+            const { type, data, options } = config;
 
-        if (!this.$refs.canvas) {
-            return;
-        }
-
-        this.chart = new Chart(this.$refs.canvas.getContext('2d'), {
-            type,
-            data,
-            options: {
-                ...options,
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
+            instance = new Chart(this.$refs.canvas, {
+                type,
+                data,
+                options: {
+                    ...options,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        targetLine: config.targetLine ?? data.targetLine,
+                        ...options?.plugins,
                     },
-                    targetLine,
-                    ...(options?.plugins ?? {}),
                 },
-            },
-            plugins: [targetLinePlugin],
-        });
-    },
+                plugins: [targetLinePlugin],
+            });
+        },
 
-    destroy() {
-        if (this.chart) {
-            this.chart.destroy();
-            this.chart = null;
-        }
-    },
-}));
+        destroy() {
+            instance?.destroy();
+            instance = null;
+        },
+    };
+}
 
-Alpine.start();
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('chart', chart);
+});

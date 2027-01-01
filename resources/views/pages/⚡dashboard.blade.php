@@ -210,11 +210,10 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                     </flux:badge>
                 @endif
             </div>
-            <div class="h-40">
+            <div class="h-40" wire:key="season-chart-{{ hash('sha256', json_encode($barChart, JSON_THROW_ON_ERROR)) }}">
                 <div
                     wire:ignore
                     x-data="chart({ type: 'bar', data: @js($barChart), options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
-                    x-init="init()"
                     class="h-full"
                 >
                     <canvas x-ref="canvas" class="h-full w-full"></canvas>
