@@ -111,13 +111,47 @@ class CmsAccessTest extends TestCase
     public function test_cli_requires_confirmation_and_can_revoke_access(): void
     {
         $user = User::factory()->create();
-        $this->artisan("parki:admin {$user->id} grant --no-interaction")->assertFailed();
+        $this->artisan("parki:admin {$user->id} grant")
+            ->expectsConfirmation("Confirm grant for verified user #{$user->id} in testing?", 'no')
+            ->assertFailed();
         $this->assertFalse($user->refresh()->is_admin);
         foreach (['grant', 'revoke'] as $action) {
             $this->artisan("parki:admin {$user->id} $action")
                 ->expectsConfirmation("Confirm $action for verified user #{$user->id} in testing?", 'yes')
                 ->assertSuccessful();
             $this->assertSame($action === 'grant', $user->refresh()->is_admin);
+        }
+    }
+
+    public function test_remote_changes_require_exact_existing_id_and_environment(): void
+    {
+        $other = User::factory()->create(['email' => 'other@example.test']);
+        $selected = User::factory()->create(['email' => 'operator@example.test']);
+        $id = $selected->id;
+        $command = "parki:admin $id grant --no-interaction";
+        foreach ([
+            '',
+            "--confirm-id=$id",
+            '--confirm-environment=testing',
+            "--confirm-id={$other->id} --confirm-environment=testing",
+            "--confirm-id=0$id --confirm-environment=testing",
+            "--confirm-id=$id --confirm-environment=staging",
+            "--confirm-id=$id --confirm-environment=testing --env=testing",
+        ] as $options) {
+            $this->artisan("$command $options")->assertFailed();
+        }
+
+        $confirm = '--no-interaction --confirm-environment=testing';
+        $this->artisan("parki:admin 99999 grant $confirm --confirm-id=99999")->assertFailed();
+        $this->artisan("parki:admin 0$id grant $confirm --confirm-id=0$id")->assertFailed();
+        $this->assertDatabaseCount(User::class, 2);
+        $this->assertSame(0, User::where('is_admin', true)->count());
+
+        foreach (['grant', 'grant', 'revoke'] as $action) {
+            $this->artisan("parki:admin $id $action $confirm --confirm-id=$id")->assertSuccessful();
+            $this->assertSame($action === 'grant', $selected->refresh()->is_admin);
+            $this->assertFalse($other->refresh()->is_admin);
+            $this->assertDatabaseCount(User::class, 2);
         }
     }
 }
