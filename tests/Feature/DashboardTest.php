@@ -22,6 +22,14 @@ class DashboardTest extends TestCase
         $this->actingAs($user);
 
         $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $response->assertOk()
+            ->assertSee('href="https://github.com/lucasgilarranz/parkirun"', false)
+            ->assertSee('href="'.route('about').'"', false)
+            ->assertSeeText('How to play')
+            ->assertDontSee('starter-kit');
+
+        $this->get(route('about'))->assertOk()
+            ->assertSeeText('Stats breakdown')
+            ->assertSee('aria-label="Main menu"', false);
     }
 }

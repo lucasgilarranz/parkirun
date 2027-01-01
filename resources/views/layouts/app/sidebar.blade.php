@@ -26,12 +26,12 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/lucasgilarranz/parkirun" target="_blank" rel="noopener noreferrer">
                     {{ __('Repository') }}
                 </flux:sidebar.item>
 
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
+                <flux:sidebar.item icon="book-open-text" :href="route('about')" wire:navigate>
+                    {{ __('How to play') }}
                 </flux:sidebar.item>
             </flux:sidebar.nav>
 
