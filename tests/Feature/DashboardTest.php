@@ -29,7 +29,7 @@ class DashboardTest extends TestCase
             ->assertDontSee('starter-kit');
 
         $this->get(route('about'))->assertOk()
-            ->assertSeeText('How the game works')
+            ->assertSeeText('Stats breakdown')
             ->assertSee('aria-label="Main menu"', false);
     }
 }
