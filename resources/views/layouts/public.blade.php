@@ -23,7 +23,7 @@
                     </flux:button>
 
                     <flux:dropdown position="bottom" align="end">
-                        <flux:button variant="subtle" class="hover:bg-zinc-100 dark:hover:bg-zinc-900">
+                        <flux:button variant="subtle" aria-label="{{ __('Main menu') }}" class="hover:bg-zinc-100 dark:hover:bg-zinc-900">
                             <flux:icon.bars-3 class="size-5" />
                         </flux:button>
 
