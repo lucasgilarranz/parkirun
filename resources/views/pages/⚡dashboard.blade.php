@@ -20,6 +20,9 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
     #[\Livewire\Attributes\Locked]
     public bool $runsView = false;
 
+    #[\Livewire\Attributes\Locked]
+    public ?array $pendingRemoval = null;
+
     public string $runOrder = 'date';
     public bool $showPast = false;
     public string $seasonLabel = '';
@@ -86,6 +89,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
     {
         $run = $this->editableRun($runId, $statsService);
 
+        $this->cancelRemoval();
         $this->resetValidation(['editingDate', 'editingDistance']);
         $this->editingRunId = $run->id;
         $this->editingDate = $run->date?->format('Y-m-d') ?? '';
@@ -132,7 +136,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         return $statsService->seasonRange($statsService->currentSeason($today), $today->year);
     }
 
-    private function editableRun(int $id, SeasonStatsService $statsService): Run
+    private function editableRun(int $id, SeasonStatsService $statsService, string $ability = 'update'): Run
     {
         $range = $this->currentRange($statsService);
         $run = Auth::user()->runs()->whereKey($id)
@@ -140,9 +144,40 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
             ->lockForUpdate()->first();
 
         abort_unless($run, 403);
-        Gate::authorize('update', $run);
+        Gate::authorize($ability, $run);
 
         return $run;
+    }
+
+    public function requestRemoval(int $id, SeasonStatsService $statsService): void
+    {
+        abort_unless($this->runsView, 403);
+        $run = $this->editableRun($id, $statsService, 'delete');
+        $this->pendingRemoval = $this->removalDetails($run);
+    }
+
+    private function removalDetails(Run $run): array
+    {
+        return ['id' => $run->id, 'date' => $run->date->toDateString(), 'km' => $run->distance_km];
+    }
+
+    public function cancelRemoval(): void
+    {
+        $this->pendingRemoval = null;
+    }
+
+    public function confirmRemoval(int $id, SeasonStatsService $statsService): void
+    {
+        abort_unless($this->runsView && $id === ($this->pendingRemoval['id'] ?? null), 403);
+
+        DB::transaction(function () use ($id, $statsService) {
+            $run = $this->editableRun($id, $statsService, 'delete');
+            abort_unless($this->removalDetails($run) === $this->pendingRemoval, 409);
+            $run->delete();
+        });
+
+        $this->cancelRemoval();
+        $this->refreshData($statsService);
     }
 
     public function updateGoals(SeasonStatsService $statsService): void
@@ -326,7 +361,17 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                 <div class="space-y-3">
                     @forelse ($runs as $run)
                         <div wire:key="run-{{ $run['id'] }}" class="rounded-2xl border border-(--club-line) p-3">
-                            @if ($editingRunId === $run['id'])
+                            @if (($pendingRemoval['id'] ?? null) === $run['id'])
+                                <div role="group" aria-labelledby="remove-prompt" x-data x-on:keydown.escape="$wire.cancelRemoval()">
+                                    <p id="remove-prompt" class="mb-3 font-semibold">
+                                        Delete {{ $pendingRemoval['km'] }} km on {{ $pendingRemoval['date'] }}? This cannot be undone.
+                                    </p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <flux:button data-club-action="secondary" x-init="$nextTick(() => $el.focus())" wire:click="cancelRemoval">Cancel</flux:button>
+                                        <flux:button variant="danger" wire:click="confirmRemoval({{ $run['id'] }})">Delete run</flux:button>
+                                    </div>
+                                </div>
+                            @elseif ($editingRunId === $run['id'])
                                 <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-2">
                                     <flux:input type="date" name="editingDate" label="Date" wire:model="editingDate" />
                                     <flux:input
@@ -353,6 +398,9 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                         <flux:button data-club-action="secondary" variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
                                             Edit
                                         </flux:button>
+                                        <flux:button variant="subtle" class="min-h-11 text-red-800! dark:text-red-300!"
+                                            aria-label="Delete run on {{ $run['date'] }}, {{ $run['distance_km'] }} km"
+                                            wire:click="requestRemoval({{ $run['id'] }})">Delete</flux:button>
                                     </div>
                                 </div>
                             @endif

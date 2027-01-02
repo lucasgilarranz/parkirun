@@ -7,7 +7,7 @@ Previously the application had one signed-in account type for both play and admi
 | Read public standings and game information | Yes | Yes | Yes |
 | Register publicly | No | No | No |
 | Manage own profile, password and account settings | No | Yes | Yes |
-| Create own runs, edit current-season entries and read past runs on the dashboard | No | Yes | Yes |
+| Create own runs, edit or delete current-season entries and read past runs on the dashboard | No | Yes | Yes |
 | Set and update own seasonal goals | No | Yes | Yes |
 | Use the CMS to list, create, edit or delete users, goals and runs, including bulk deletion | No | No | Yes |
 | Modify another player's records | No | No | Yes |
