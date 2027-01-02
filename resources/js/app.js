@@ -57,4 +57,34 @@ function chart(config) {
 
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('chart', chart);
+
+    // Keep the browser's single-use prompt across Livewire page changes.
+    let prompt;
+    window.addEventListener('beforeinstallprompt', (event) => {
+        if (document.querySelector('[data-install-parki]')) {
+            event.preventDefault();
+            prompt = event;
+        }
+    });
+
+    window.Alpine.data('installParki', () => ({
+        installed: window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+
+        async installOrHelp() {
+            const available = prompt;
+            prompt = null;
+
+            if (available) {
+                try {
+                    await available.prompt();
+                    return;
+                } catch {
+                    // An expired prompt should still lead to manual instructions.
+                }
+            }
+
+            // Let the menu finish closing before moving focus into the dialog.
+            requestAnimationFrame(() => document.getElementById('install-pwa')?.showModal());
+        },
+    }));
 });

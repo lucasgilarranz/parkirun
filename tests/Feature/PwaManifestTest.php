@@ -23,10 +23,15 @@ class PwaManifestTest extends TestCase
         ]);
     }
 
-    public function test_home_page_includes_add_to_home_screen_offer(): void
+    public function test_public_menu_offers_installation_without_a_promotional_card(): void
     {
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('Add to home screen', escape: false);
+        foreach (['home', 'about'] as $route) {
+            $this->get(route($route))
+                ->assertOk()
+                ->assertSeeInOrder(['Main menu', 'data-install-parki', 'Install Parki Run', '</header>'], false)
+                ->assertSeeText('iPhone or iPad')
+                ->assertSeeText('Android')
+                ->assertDontSeeText('Add to your home screen');
+        }
     }
 }
