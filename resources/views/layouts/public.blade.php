@@ -27,7 +27,7 @@
                             <flux:icon.bars-3 class="size-5" />
                         </flux:button>
 
-                        <flux:menu>
+                        <flux:menu class="club-menu">
                         <flux:menu.item :href="route('home')" wire:navigate>
                             Home
                         </flux:menu.item>
