@@ -174,4 +174,6 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
             @endforeach
         </div>
     </flux:card>
+
+    <x-club-history />
 </div>
