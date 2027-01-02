@@ -27,3 +27,19 @@ Project owner's inspiration for the existing spider graph is the FIFA player pro
 Project owner envisages a football league-table-style leaderboard: rank by percentage of personal season goal completed, with supporting columns for total kilometres, personal target and number of runs. Keep supporting stats separate from ranking and design a readable mobile layout.
 
 Explore invite-only self-registration first, allowing a few friends to create accounts and join the existing challenge without opening public registration. Longer term, explore user-created private groups/leagues, with invitation links or join codes, separate membership and leaderboards, and appropriate permissions. Consider whether a runner can join multiple leagues and reuse run logs; these are open design questions, not settled requirements. Preserve current competition rules and existing data. Reconcile against backlog, avoid duplicate tickets; future ideas only, no implementation or release approval.
+
+## 2 January 2027 — Future growth, analytics and monetization
+
+### Analytics (early foundation)
+
+Track privacy-conscious traffic, referral sources, page views, button/link clicks, click-through rates, conversion funnels, drop-offs and returning users. Evaluate Plausible or Google Analytics alongside first-party aggregate gameplay metrics; assess GDPR/ePrivacy and consent requirements, minimize personal data, and avoid collecting sensitive content. Track registrations, active runners, runs logged and retention. Consider a private dashboard for engagement, acquisition and eventual revenue. Establish a baseline before paid campaigns or monetization.
+
+### SEO and marketing (when product is ready)
+
+Start with technical SEO, useful landing-page content, search indexing and organic discovery. Explore search terms such as running challenges with friends and personal running goals; reach running clubs and local communities. Instagram content could include weekly challenges, player achievements and progress graphics. Encourage word of mouth and invitations. Obtain permission for player content and respect music rights. Later explore Google Ads and paid Instagram campaigns; any test budget requires separate approval. Track campaign attribution, meaningful conversions and acquisition cost, not just clicks, likes or followers.
+
+### Future monetization
+
+Keep core play free initially. Explore unobtrusive voluntary contributions first, aiming to cover hosting and domain costs. Later consider clearly disclosed affiliate links (running shoes, GPS watches, accessories and race referrals), tasteful display advertising such as AdSense, and optional premium offerings (private leagues, advanced stats, sponsored or branded challenges). Measure revenue and impact on engagement; never compromise core gameplay for monetization.
+
+**Status and ticket reconciliation (2 January 2027):** GPS refinement is included in approved PRK-47 (foreground distance only, explicit review before save). Current competition rules are unchanged. Existing purpose, radar, and league ideas map to PRK-42/61/38/07/26/30/32; future scope remains unapproved. Analytics, SEO, marketing and monetization are new proposals only; no tracking service, ad deployment, paid campaigns or spending approved.
