@@ -348,6 +348,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
             </form>
         </flux:card>
         @if ($runsView)
+            @include('partials.run-recorder')
             <flux:card class="space-y-4">
                 <h2 class="club-heading">This season</h2>
                 <p class="text-sm text-(--club-muted)">{{ $seasonRange }}</p>

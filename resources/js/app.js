@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { runRecorder } from './run-recorder';
 
 window.Chart = Chart;
 
@@ -72,6 +73,7 @@ function chart(config) {
 
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('chart', chart);
+    window.Alpine.data('runRecorder', () => runRecorder());
 
     // Keep the browser's single-use prompt across Livewire page changes.
     let prompt;
