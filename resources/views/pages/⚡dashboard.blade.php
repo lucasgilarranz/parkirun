@@ -1,17 +1,22 @@
 <?php
 
-use App\Enums\Season;
 use App\Models\Goal;
 use App\Models\Run;
 use App\Services\SeasonStatsService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 {
-    public string $seasonKey = 'open';
-    public int $seasonYear = 0;
+    use WithPagination;
+
+    #[\Livewire\Attributes\Locked]
+    public int $submission = 0;
+    public bool $showPast = false;
     public string $seasonLabel = '';
     public string $seasonRange = '';
     public int $daysLeft = 0;
@@ -34,10 +39,6 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     public function mount(SeasonStatsService $statsService): void
     {
-        $season = $statsService->currentSeason();
-        $this->seasonKey = $season === Season::OpenSeason ? 'open' : 'closed';
-        $this->seasonYear = now()->year;
-
         $this->refreshData($statsService);
     }
 
@@ -50,20 +51,36 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
         Gate::authorize('create', Run::class);
 
-        Auth::user()->runs()->create([
-            'date' => $validated['runDate'],
-            'distance_km' => $validated['runDistance'],
-        ]);
+        // Replayed requests share the same signed component ID and submission number.
+        // A new submission can still record another run of the same distance on that day.
+        $key = 'add-run:'.Auth::id().':'.$this->getId().':'.$this->submission;
+        if (! Cache::add($key, true, now()->addMinutes(10))) {
+            $this->addError('runDistance', 'Already submitted. Refresh to see your runs.');
 
+            return;
+        }
+
+        try {
+            Auth::user()->runs()->create([
+                'date' => $validated['runDate'],
+                'distance_km' => $validated['runDistance'],
+            ]);
+        } catch (Throwable $error) {
+            Cache::forget($key);
+
+            throw $error;
+        }
+
+        $this->submission++;
         $this->reset(['runDate', 'runDistance']);
         $this->refreshData($statsService);
     }
 
-    public function startEditing(int $runId): void
+    public function startEditing(int $runId, SeasonStatsService $statsService): void
     {
-        $run = Run::query()->findOrFail($runId);
-        Gate::authorize('update', $run);
+        $run = $this->editableRun($runId, $statsService);
 
+        $this->resetValidation(['editingDate', 'editingDistance']);
         $this->editingRunId = $run->id;
         $this->editingDate = $run->date?->format('Y-m-d') ?? '';
         $this->editingDistance = (string) $run->distance_km;
@@ -75,18 +92,23 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
             return;
         }
 
+        $range = $this->currentRange($statsService);
         $validated = $this->validate([
-            'editingDate' => ['required', 'date'],
+            'editingDate' => [
+                'required', 'date_format:Y-m-d',
+                'after_or_equal:'.$range['start']->toDateString(),
+                'before_or_equal:'.$range['end']->toDateString(),
+            ],
             'editingDistance' => ['required', 'numeric', 'min:0.1'],
         ]);
 
-        $run = Run::query()->findOrFail($this->editingRunId);
-        Gate::authorize('update', $run);
-
-        $run->update([
-            'date' => $validated['editingDate'],
-            'distance_km' => $validated['editingDistance'],
-        ]);
+        DB::transaction(function () use ($statsService, $validated) {
+            $run = $this->editableRun($this->editingRunId, $statsService);
+            $run->update([
+                'date' => $validated['editingDate'],
+                'distance_km' => $validated['editingDistance'],
+            ]);
+        });
 
         $this->cancelEditing();
         $this->refreshData($statsService);
@@ -97,14 +119,24 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         $this->reset(['editingRunId', 'editingDate', 'editingDistance']);
     }
 
-    public function deleteRun(int $runId, SeasonStatsService $statsService): void
+    private function currentRange(SeasonStatsService $statsService): array
     {
-        $run = Run::query()->findOrFail($runId);
-        Gate::authorize('delete', $run);
+        $today = today()->toImmutable();
 
-        $run->delete();
+        return $statsService->seasonRange($statsService->currentSeason($today), $today->year);
+    }
 
-        $this->refreshData($statsService);
+    private function editableRun(int $id, SeasonStatsService $statsService): Run
+    {
+        $range = $this->currentRange($statsService);
+        $run = Auth::user()->runs()->whereKey($id)
+            ->whereBetween('date', [$range['start']->toDateString(), $range['end']])
+            ->lockForUpdate()->first();
+
+        abort_unless($run, 403);
+        Gate::authorize('update', $run);
+
+        return $run;
     }
 
     public function updateGoals(SeasonStatsService $statsService): void
@@ -136,8 +168,8 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     private function refreshData(SeasonStatsService $statsService): void
     {
-        $season = $this->season();
-        $stats = $statsService->seasonStats($season, $this->seasonYear);
+        $today = today()->toImmutable();
+        $stats = $statsService->seasonStats($statsService->currentSeason($today), $today->year);
 
         $this->seasonLabel = $stats['season']->label();
         $this->seasonRange = $stats['range']['start']->format('M j').' - '.$stats['range']['end']->format('M j');
@@ -173,8 +205,8 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
     {
         return Run::query()
             ->where('user_id', Auth::id())
-            ->whereBetween('date', [$start, $end])
-            ->orderByDesc('date')
+            ->whereBetween('date', [$start->toDateString(), $end])
+            ->orderByDesc('date')->orderByDesc('id')
             ->get()
             ->map(fn (Run $run) => [
                 'id' => $run->id,
@@ -192,9 +224,15 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         $this->closedSeasonTarget = (string) ($goal?->closed_season_target_km ?? '0');
     }
 
-    private function season(): Season
+    #[\Livewire\Attributes\Computed]
+    public function pastRuns()
     {
-        return $this->seasonKey === 'open' ? Season::OpenSeason : Season::ClosedSeason;
+        $start = $this->currentRange(app(SeasonStatsService::class))['start'];
+
+        return Auth::user()->runs()
+            ->where('date', '<', $start->toDateString())
+            ->orderByDesc('date')->orderByDesc('id')
+            ->simplePaginate(15, ['date', 'distance_km']);
     }
 };
 ?>
@@ -237,7 +275,10 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     <div class="grid items-start gap-5 md:grid-cols-2">
         <flux:card class="space-y-4">
-            <h2 class="club-heading">Log a run</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="club-heading">Log a run</h2>
+                <a href="#my-runs" class="text-sm font-semibold underline">My runs</a>
+            </div>
             <form wire:submit="createRun" class="space-y-4">
                 <flux:input type="date" name="runDate" label="Date" wire:model="runDate" />
                 <flux:input
@@ -267,10 +308,11 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     <div class="grid items-start gap-5 lg:grid-cols-2">
         <flux:card class="space-y-4">
-            <h2 class="club-heading">Runs this season</h2>
+            <h2 id="my-runs" tabindex="-1" class="club-heading scroll-mt-5">My runs</h2>
+            <p class="text-sm text-(--club-muted)">This season · {{ $seasonRange }}</p>
             <div class="space-y-3">
                 @forelse ($runs as $run)
-                    <div class="rounded-2xl border border-(--club-line) p-3">
+                    <div wire:key="run-{{ $run['id'] }}" class="rounded-2xl border border-(--club-line) p-3">
                         @if ($editingRunId === $run['id'])
                             <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-2">
                                 <flux:input type="date" name="editingDate" label="Date" wire:model="editingDate" />
@@ -295,23 +337,36 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                     <flux:text class="text-sm text-(--club-muted)!">{{ $run['distance_km'] }} km</flux:text>
                                 </div>
                                 <div class="flex gap-2">
-                                    <flux:button variant="subtle" wire:click="startEditing({{ $run['id'] }})">
+                                    <flux:button variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
                                         Edit
-                                    </flux:button>
-                                    <flux:button
-                                        variant="danger"
-                                        x-on:click.prevent="if (confirm('Delete this run?')) { $wire.deleteRun({{ $run['id'] }}) }"
-                                    >
-                                        Delete
                                     </flux:button>
                                 </div>
                             </div>
                         @endif
                     </div>
                 @empty
-                    <flux:text>No runs logged yet.</flux:text>
+                    <flux:text>No runs logged this season yet.</flux:text>
                 @endforelse
             </div>
+
+            <flux:button wire:click="$toggle('showPast')" aria-expanded="{{ $showPast ? 'true' : 'false' }}">
+                {{ $showPast ? 'Hide past runs' : 'Show past runs' }}
+            </flux:button>
+            @if ($showPast)
+                <h3 class="font-semibold">Past seasons · Read only</h3>
+                <a class="inline-block underline" href="{{ route('history') }}">Yearly summaries</a>
+                <ul class="divide-y divide-(--club-line)">
+                    @forelse ($this->pastRuns as $past)
+                        <li class="flex flex-wrap justify-between gap-2 py-3">
+                            <time>{{ $past->date->toDateString() }}</time>
+                            <strong>{{ (float) $past->distance_km }} km</strong>
+                        </li>
+                    @empty
+                        <li>No past runs yet.</li>
+                    @endforelse
+                </ul>
+                {{ $this->pastRuns->links() }}
+            @endif
         </flux:card>
         <flux:card class="space-y-4">
             <h2 class="club-heading">Your goals</h2>
