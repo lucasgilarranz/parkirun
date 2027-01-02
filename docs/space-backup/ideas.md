@@ -43,3 +43,15 @@ Start with technical SEO, useful landing-page content, search indexing and organ
 Keep core play free initially. Explore unobtrusive voluntary contributions first, aiming to cover hosting and domain costs. Later consider clearly disclosed affiliate links (running shoes, GPS watches, accessories and race referrals), tasteful display advertising such as AdSense, and optional premium offerings (private leagues, advanced stats, sponsored or branded challenges). Measure revenue and impact on engagement; never compromise core gameplay for monetization.
 
 **Status and ticket reconciliation (2 January 2027):** GPS refinement is included in approved PRK-47 (foreground distance only, explicit review before save). Current competition rules are unchanged. Existing purpose, radar, and league ideas map to PRK-42/61/38/07/26/30/32; future scope remains unapproved. Analytics, SEO, marketing and monetization are new proposals only; no tracking service, ad deployment, paid campaigns or spending approved.
+
+## Reconciliation — 2 January 2027, 20:48 CET
+
+All dated ideas reviewed. No duplicate existing scope: PRK-13/58/16/57 run management; PRK-44/47 foreground distance-only PWA (review before saving, manual fallback, no automatic logging or route storage, physical device checks still pending); PRK-42/61 motivation and inclusive positioning; PRK-07 league-style supporting aggregate run-count/layout review; PRK-38 transparent, meaningful radar strengths, not an overall rating or ranking; PRK-26/30 closed invitation onboarding; PRK-32 private groups/leagues and multiple-membership/run-reuse decisions deferred. Current rules unchanged.
+
+New provisional planning tickets grouped into initiatives:
+
+- Measurement: PRK-62 privacy/consent/tool plan; PRK-63 minimal traffic/conversion baseline; PRK-64 admin-only aggregate reporting.
+- Organic discovery and future campaign experiments: PRK-65 technical SEO/landing content (early); PRK-66 community/social; PRK-67 paid campaigns; PRK-72 opt-in marketing email, each later stage.
+- Sustainability: PRK-68 voluntary contributions; PRK-69 affiliate referrals; PRK-70 display ads; PRK-71 optional premium/sponsored concepts. Keep core play free initially. Do not compromise engagement or ranking fairness.
+
+No new implementation, releases, tracking service, advertising budget, vendor accounts, communications, social posts, email campaigns, spending or financial integration authorized. Keep public player data aggregate only, avoid collection of sensitive data, and seek separate approval for privacy/consent, product, architecture and commercial choices. Full 72-ID snapshot: [2027-01-02 20:48 CET](snapshots/2027-01-02-2048-cet.md).
