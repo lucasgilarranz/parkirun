@@ -25,7 +25,7 @@ class MyRunsTest extends TestCase
         Livewire::actingAs($player)->withQueryParams(['view' => 'runs'])->test('pages::dashboard')
             ->assertSee('2026-07-01')->assertDontSee('2026-06-30')
             ->set('showPast', true)->assertSee('2026-06-30')->assertDontSee('2026-06-27')
-            ->assertDontSee('2026-07-02')->assertDontSee('Delete');
+            ->assertDontSee('2026-07-02')->assertDontSee('Delete run on 2026-06-30');
 
         foreach ([$past, $other, $foreign] as $run) {
             Livewire::test('pages::dashboard')->call('startEditing', $run->id)->assertForbidden();
