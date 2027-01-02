@@ -20,6 +20,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
     #[\Livewire\Attributes\Locked]
     public bool $runsView = false;
 
+    public string $runOrder = 'date';
     public bool $showPast = false;
     public string $seasonLabel = '';
     public string $seasonRange = '';
@@ -206,11 +207,19 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         $this->loadGoals();
     }
 
+    public function updatedRunOrder(): void
+    {
+        $range = $this->currentRange(app(SeasonStatsService::class));
+        $this->runs = $this->loadRuns($range['start'], $range['end']);
+        $this->resetPage();
+    }
+
     private function loadRuns($start, $end): array
     {
         return Run::query()
             ->where('user_id', Auth::id())
             ->whereBetween('date', [$start->toDateString(), $end])
+            ->when($this->runOrder === 'distance', fn ($query) => $query->orderByDesc('distance_km'))
             ->orderByDesc('date')->orderByDesc('id')
             ->get()
             ->map(fn (Run $run) => [
@@ -236,6 +245,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
         return Auth::user()->runs()
             ->where('date', '<', $start->toDateString())
+            ->when($this->runOrder === 'distance', fn ($query) => $query->orderByDesc('distance_km'))
             ->orderByDesc('date')->orderByDesc('id')
             ->simplePaginate(15, ['date', 'distance_km']);
     }
@@ -306,6 +316,13 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
             <flux:card class="space-y-4">
                 <h2 class="club-heading">This season</h2>
                 <p class="text-sm text-(--club-muted)">{{ $seasonRange }}</p>
+                <label class="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    Sort runs by
+                    <select wire:model.live="runOrder" class="min-h-11 rounded-xl border border-(--club-muted) bg-(--club-card) px-3">
+                        <option value="date">Newest first</option>
+                        <option value="distance">Longest first</option>
+                    </select>
+                </label>
                 <div class="space-y-3">
                     @forelse ($runs as $run)
                         <div wire:key="run-{{ $run['id'] }}" class="rounded-2xl border border-(--club-line) p-3">
