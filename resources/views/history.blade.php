@@ -1,9 +1,13 @@
-<x-layouts::app :title="__('History')">
-    <main class="club">
+<x-layouts::app :title="__('Yearly history')">
+    <div class="club">
         <header class="club-track">
-            <h1 class="club-title">My history</h1>
+            <h1 class="club-title">Yearly history</h1>
             <p class="mt-3 max-w-3/4 text-emerald-100 sm:max-w-1/2">Your runs from completed calendar years, grouped by season.</p>
         </header>
+
+        <a class="inline-flex min-h-11 items-center justify-self-start font-semibold underline" href="{{ route('dashboard', ['view' => 'runs']) }}">
+            View my runs by date
+        </a>
 
         @forelse ($years as $year => $summary)
             <flux:card class="space-y-5">
@@ -50,5 +54,5 @@
         <p class="text-sm leading-relaxed text-(--club-muted)">
             Past goals, completion percentages and rankings are unavailable because goals were not saved by year.
         </p>
-    </main>
+    </div>
 </x-layouts::app>

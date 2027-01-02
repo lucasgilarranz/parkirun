@@ -188,3 +188,8 @@ body:has(.club) :focus-visible {
 .club-menu [data-flux-menu-separator] > * {
     background: transparent !important;
 }
+
+.club-menu [aria-current="page"] {
+    background: var(--club-soft);
+    box-shadow: inset 4px 0 var(--club-ink);
+}

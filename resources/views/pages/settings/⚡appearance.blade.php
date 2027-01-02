@@ -6,7 +6,7 @@ new class extends Component {
     //
 }; ?>
 
-<section class="w-full">
+<section class="club w-full">
     @include('partials.settings-heading')
 
     <flux:heading class="sr-only">{{ __('Appearance Settings') }}</flux:heading>
