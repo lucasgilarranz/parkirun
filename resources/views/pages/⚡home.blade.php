@@ -74,81 +74,35 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
         <p class="text-sm text-emerald-100">{{ $seasonRange }}</p>
     </section>
 
-    <ol class="grid gap-4 sm:grid-cols-2" aria-label="Season leaderboard">
+    <flux:card class="space-y-3">
+        <h2 class="club-heading">Season progress</h2>
+        <p class="text-sm text-(--club-muted)">The line marks how much of the season has passed.</p>
+        <div style="height: {{ max(84, count($players) * 26 + 48) }}px">
+            <div
+                wire:ignore
+                x-data="chart({ type: 'bar', data: @js($barChart), options: { animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
+                class="h-full"
+            >
+                <canvas role="img" aria-label="Goal completion by runner, detailed in the standings below" x-ref="canvas" class="h-full w-full"></canvas>
+            </div>
+        </div>
+    </flux:card>
+
+    <ol class="grid gap-3" aria-label="Season leaderboard">
         @forelse ($players as $player)
-            <li class="min-w-0">
-                <flux:card class="h-full space-y-4">
-                    <div class="flex items-center gap-3">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-4 text-lg font-bold"
-                            style="border-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}"><span class="sr-only">Rank </span>{{ $player['rank'] }}</span>
-                        <h2 class="club-heading">{{ $player['name'] }}</h2>
-                    </div>
-                    <p class="text-4xl font-bold tracking-tight">
-                        {{ $player['completion_percentage'] }}% <span class="text-sm font-medium tracking-normal text-(--club-muted)">complete</span>
-                    </p>
-                    <div aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-(--club-soft)">
-                        <div class="h-full rounded-full" style="background-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}; width: {{ min(100, max(0, $player['completion_percentage'])) }}%"></div>
-                    </div>
-                    <div class="flex flex-wrap justify-between gap-2 text-sm">
-                        <strong>{{ $player['total_km'] }} km run</strong>
-                        <span class="text-(--club-muted)">Goal {{ $player['target_km'] }} km</span>
-                    </div>
-                    <p class="font-semibold">
-                        @if ($player['target_km'] > 0)
-                            {{ max(0, round($player['target_km'] - $player['total_km'], 2)) }} km left
-                        @else
-                            No goal set
-                        @endif
-                    </p>
-                </flux:card>
-            </li>
-        @empty
-            <li>No runners yet.</li>
-        @endforelse
-    </ol>
-
-    <div class="grid gap-5 md:grid-cols-2">
-        <flux:card class="space-y-3">
-            <h2 class="club-heading">Season progress</h2>
-            <p class="text-sm text-(--club-muted)">The line marks how much of the season has passed.</p>
-            <div class="h-56">
-                <div
-                    wire:ignore
-                    x-data="chart({ type: 'bar', data: @js($barChart), options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
-                    class="h-full"
-                >
-                    <canvas role="img" aria-label="Goal completion by runner, detailed in the standings above" x-ref="canvas" class="h-full w-full"></canvas>
-                </div>
-            </div>
-        </flux:card>
-
-        <flux:card class="space-y-3">
-            <h2 class="club-heading">Performance radar</h2>
-            <p class="text-sm text-(--club-muted)">Relative scores from 0 to 100</p>
-            <div class="h-56">
-                <div
-                    wire:ignore
-                    x-data="chart({ type: 'radar', data: @js($radarChart), options: { scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(148, 163, 184, 0.2)' }, angleLines: { color: 'rgba(148, 163, 184, 0.5)' } } } } })"
-                    class="h-full"
-                >
-                    <canvas role="img" aria-label="Six relative training scores per runner" x-ref="canvas" class="h-full w-full"></canvas>
-                </div>
-            </div>
-        </flux:card>
-    </div>
-
-    <flux:card class="space-y-4">
-        <h2 class="club-heading">Season stats</h2>
-        <div class="grid gap-3 sm:grid-cols-2">
-            @foreach ($players as $player)
-                <div class="rounded-2xl bg-(--club-soft) p-4 text-sm">
-                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <flux:heading size="sm" class="flex items-center gap-2">
-                            <span aria-hidden="true" class="size-3 shrink-0 rounded-full" style="background-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}"></span>
-                            {{ $player['name'] }}
-                        </flux:heading>
-                    </div>
-                    <div class="space-y-1">
+            @php($color = $barChart['datasets'][0]['backgroundColor'][$loop->index])
+            <li class="min-w-0 rounded-2xl border border-(--club-line) bg-(--club-card) px-4 py-2">
+                <details>
+                    <summary class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg">
+                        <span class="grid size-8 shrink-0 place-items-center rounded-full border-4 font-bold" style="border-color: {{ $color }}">
+                            <span class="sr-only">Rank </span>{{ $player['rank'] }}
+                        </span>
+                        <span class="min-w-0 flex-1 font-bold">{{ $player['name'] }}</span>
+                        <strong class="text-lg">{{ $player['completion_percentage'] }}%<span class="sr-only"> complete</span></strong>
+                        <span class="sr-only">Season stats</span>
+                        <flux:icon.chevron-down class="size-4 shrink-0 in-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <div class="my-2 space-y-1 rounded-xl bg-(--club-soft) p-3 text-sm">
                         <div class="flex flex-wrap items-center justify-between gap-x-2">
                             <span>Consistency (active days)</span>
                             <span class="font-semibold">{{ $player['active_days'] }}</span>
@@ -170,8 +124,36 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
                             <span class="font-semibold">{{ $player['training_density_percent'] }}%</span>
                         </div>
                     </div>
+                </details>
+                <div aria-hidden="true" class="my-1 h-2 overflow-hidden rounded-full bg-(--club-soft)">
+                    <div class="h-full rounded-full" style="background-color: {{ $color }}; width: {{ min(100, max(0, $player['completion_percentage'])) }}%"></div>
                 </div>
-            @endforeach
+                <div class="flex flex-wrap justify-between gap-x-2 pb-1 text-sm">
+                    <span>{{ $player['total_km'] }} km run</span>
+                    @if ($player['target_km'] > 0)
+                        <span>Goal {{ $player['target_km'] }} km</span>
+                        <strong>{{ max(0, round($player['target_km'] - $player['total_km'], 2)) }} km left</strong>
+                    @else
+                        <strong>No goal set</strong>
+                    @endif
+                </div>
+            </li>
+        @empty
+            <li>No runners yet.</li>
+        @endforelse
+    </ol>
+
+    <flux:card class="space-y-3">
+        <h2 class="club-heading">Performance radar</h2>
+        <p class="text-sm text-(--club-muted)">Relative scores from 0 to 100</p>
+        <div class="h-56">
+            <div
+                wire:ignore
+                x-data="chart({ type: 'radar', data: @js($radarChart), options: { animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: 'rgba(148, 163, 184, 0.2)' }, angleLines: { color: 'rgba(148, 163, 184, 0.5)' } } } } })"
+                class="h-full"
+            >
+                <canvas role="img" aria-label="Six relative training scores per runner" x-ref="canvas" class="h-full w-full"></canvas>
+            </div>
         </div>
     </flux:card>
 
