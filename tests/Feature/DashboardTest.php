@@ -46,6 +46,7 @@ class DashboardTest extends TestCase
             foreach (['home', 'about', 'dashboard', 'history', 'profile.edit'] as $route) {
                 $page = $this->get(route($route))->assertOk()
                     ->assertSeeText('Yearly history')->assertSee(route('profile.edit'))
+                    ->assertSee('data-install-parki')->assertSee('id="install-pwa"', false)
                     ->assertSee('aria-current="page"', false)
                     ->assertSee(route('logout'))->assertDontSee('data-flux-sidebar');
                 $this->assertSame(1, substr_count($page->getContent(), 'data-test="logout-button"'));

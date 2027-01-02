@@ -54,19 +54,17 @@
                             <flux:menu.item :href="route('about')" :aria-current="request()->routeIs('about') ? 'page' : null" wire:navigate>
                                 {{ auth()->check() ? 'How to play' : 'About' }}
                             </flux:menu.item>
-                            @if (request()->routeIs('home', 'about'))
-                                <flux:menu.item
-                                    data-install-parki
-                                    x-data="installParki"
-                                    x-show="!installed"
-                                    x-cloak
-                                    x-on:appinstalled.window="installed = true"
-                                    x-on:click="installOrHelp"
-                                    aria-haspopup="dialog"
-                                >
-                                    Install Parki Run
-                                </flux:menu.item>
-                            @endif
+                            <flux:menu.item
+                                data-install-parki
+                                x-data="installParki"
+                                x-show="!installed"
+                                x-cloak
+                                x-on:appinstalled.window="installed = true"
+                                x-on:click="installOrHelp"
+                                aria-haspopup="dialog"
+                            >
+                                Install Parki Run
+                            </flux:menu.item>
                             <flux:menu.separator />
                             @auth
                                 @if (auth()->user()->is_admin)
@@ -95,24 +93,22 @@
             {{ $slot }}
         </main>
 
-        @if (request()->routeIs('home', 'about'))
-            <dialog
-                id="install-pwa"
-                aria-labelledby="install-title"
-                class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-black/50 dark:bg-zinc-900 dark:text-white"
-                x-data
-                x-on:close="document.getElementById('public-menu').focus()"
-            >
-                <h2 id="install-title" class="text-lg font-semibold">Install Parki Run</h2>
-                <div class="mt-4 space-y-3 text-sm text-zinc-700 dark:text-zinc-200">
-                    <p><strong>iPhone or iPad</strong> · Open this page in Safari, tap Share and choose Add to Home Screen. If needed, find it under Edit Actions. Turn on Open as Web App if shown, then tap Add.</p>
-                    <p><strong>Android</strong> · In Chrome, open the three-dot menu and choose Install app or Add to Home screen. Follow the prompts to finish.</p>
-                </div>
-                <form method="dialog" class="mt-6 flex justify-end">
-                    <flux:button type="submit" variant="primary" autofocus>Got it</flux:button>
-                </form>
-            </dialog>
-        @endif
+        <dialog
+            id="install-pwa"
+            aria-labelledby="install-title"
+            class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-5 text-zinc-900 backdrop:bg-black/50 dark:bg-zinc-900 dark:text-white"
+            x-data
+            x-on:close="document.getElementById('public-menu').focus()"
+        >
+            <h2 id="install-title" class="text-lg font-semibold">Install Parki Run</h2>
+            <div class="mt-4 space-y-3 text-sm text-zinc-700 dark:text-zinc-200">
+                <p><strong>iPhone or iPad</strong> · Open this page in Safari, tap Share and choose Add to Home Screen. If needed, find it under Edit Actions. Turn on Open as Web App if shown, then tap Add.</p>
+                <p><strong>Android</strong> · In Chrome, open the three-dot menu and choose Install app or Add to Home screen. Follow the prompts to finish.</p>
+            </div>
+            <form method="dialog" class="mt-6 flex justify-end">
+                <flux:button type="submit" variant="primary" autofocus>Got it</flux:button>
+            </form>
+        </dialog>
 
         @fluxScripts
     </body>
