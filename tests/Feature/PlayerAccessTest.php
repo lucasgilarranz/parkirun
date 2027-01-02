@@ -44,7 +44,6 @@ class PlayerAccessTest extends TestCase
 
         $this->actingAs($player);
         Livewire::test('pages::dashboard')->call('startEditing', $run->id)->assertForbidden();
-        Livewire::test('pages::dashboard')->call('deleteRun', $run->id)->assertForbidden();
         Livewire::test('pages::dashboard')->set('editingRunId', $run->id)
             ->set('editingDate', today()->toDateString())->set('editingDistance', '21')
             ->call('updateRun')->assertForbidden();
@@ -62,7 +61,7 @@ class PlayerAccessTest extends TestCase
         $own = $player->runs()->sole();
         $dashboard->call('startEditing', $own->id)->set('editingDistance', '6')->call('updateRun');
         $this->assertEquals(6, $own->refresh()->distance_km);
-        $dashboard->call('deleteRun', $own->id);
-        $this->assertModelMissing($own);
+        $dashboard->assertDontSee('Delete');
+        $this->assertModelExists($own);
     }
 }
