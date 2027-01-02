@@ -68,3 +68,93 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+/* Keep the running club palette local to the standings and player views. */
+body:has(.club) {
+    --club-ink: #123f35;
+    --club-muted: #4e685f;
+    --club-card: #fffefa;
+    --club-line: #d9e1d7;
+    --club-soft: #e4efe4;
+    --color-accent: #12624e;
+    --color-accent-foreground: white;
+    color: var(--club-ink);
+    background: #f7f5ed;
+}
+
+.dark body:has(.club) {
+    --club-ink: #eff8ed;
+    --club-muted: #b3cbc1;
+    --club-card: #162e28;
+    --club-line: #345047;
+    --club-soft: #24483d;
+    --color-accent: #a4ebc5;
+    --color-accent-foreground: #10382c;
+    background: #0c211c;
+}
+
+body:has(.club) [data-flux-sidebar],
+.club [data-flux-card] {
+    background: var(--club-card);
+    border-color: var(--club-line);
+}
+
+body:has(.club) :focus-visible {
+    outline: 3px solid var(--club-ink);
+    outline-offset: 3px;
+}
+
+.club {
+    @apply mx-auto flex w-full max-w-5xl flex-col gap-5 pb-8 tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.club [data-flux-card] {
+    @apply min-w-0 rounded-3xl p-4 sm:p-6;
+    box-shadow: 0 3px 0 rgb(18 63 53 / 4%);
+}
+
+.club [data-flux-heading] {
+    color: var(--club-ink);
+}
+
+.club-kicker {
+    @apply text-xs font-bold tracking-widest uppercase;
+    color: var(--club-muted);
+}
+
+.club-title {
+    @apply text-3xl font-bold tracking-tight sm:text-5xl;
+}
+
+.club-heading {
+    @apply text-xl font-bold tracking-tight;
+}
+
+.club-track {
+    @apply relative isolate overflow-hidden rounded-3xl bg-[#123f35] p-5 text-[#fff9e9] sm:p-8;
+}
+
+.club-track::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 55%;
+    height: 95%;
+    top: 22%;
+    right: -18%;
+    border: 2px solid #80c7a7;
+    border-radius: 999px;
+    transform: rotate(-27deg);
+    box-shadow: 0 0 0 12px #123f35, 0 0 0 14px #80c7a7, 0 0 0 26px #123f35, 0 0 0 28px #80c7a7;
+}
+
+@media (width < 40rem) {
+    .club-track::before {
+        right: -45%;
+    }
+}
+
+.dark .club canvas {
+    filter: invert(1) hue-rotate(180deg) brightness(1.3);
+}
