@@ -93,7 +93,6 @@ body:has(.club) {
     background: #0c211c;
 }
 
-body:has(.club) [data-flux-sidebar],
 .club [data-flux-card] {
     background: var(--club-card);
     border-color: var(--club-line);
@@ -192,4 +191,83 @@ body:has(.club) :focus-visible {
 .club-menu [aria-current="page"] {
     background: var(--club-soft);
     box-shadow: inset 4px 0 var(--club-ink);
+}
+
+/* Opt in only club actions. Flux keeps loading, disabled and danger states. */
+.club [data-club-action] {
+    @apply inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold;
+    background: var(--club-soft);
+    color: var(--club-ink);
+    border-color: var(--club-line);
+    box-shadow: none;
+}
+
+.club [data-club-action="primary"] {
+    background: var(--color-accent);
+    color: var(--color-accent-foreground);
+    border-color: transparent;
+}
+
+.club [data-club-action]:enabled:hover,
+.club a[data-club-action]:hover {
+    text-decoration: underline;
+}
+
+.club input[data-flux-control]:not([type="checkbox"], [type="radio"]) {
+    @apply min-h-11 min-w-0 rounded-xl;
+    background: var(--club-card);
+    color: var(--club-ink);
+}
+
+.club input[data-flux-control]:not([aria-invalid="true"], [data-invalid]) {
+    border-color: color-mix(in srgb, var(--club-muted) 80%, var(--club-card));
+}
+
+.club [data-flux-label],
+.club-settings-nav [data-flux-navlist-item],
+.club-settings [data-flux-radio-segmented] {
+    color: var(--club-ink);
+}
+
+.club [data-flux-subheading],
+.club-settings [data-flux-text]:not([data-color]) {
+    color: var(--club-muted);
+}
+
+.club-settings [data-flux-radio-group-segmented] {
+    height: auto;
+}
+
+.club-menu [data-flux-menu-item-icon] {
+    color: var(--club-muted);
+}
+
+.club-settings-nav {
+    @apply grid grid-cols-2 gap-2 md:grid-cols-1;
+}
+
+.club-settings-nav [data-flux-navlist-item],
+.club-settings [data-flux-radio-segmented] {
+    @apply m-0 min-h-11 rounded-xl;
+}
+
+.club-settings-nav [data-flux-navlist-item]:hover,
+.club-settings [data-flux-radio-group-segmented] {
+    background: var(--club-soft);
+}
+
+.club-settings-nav [data-flux-navlist-item][data-current],
+.club-settings [data-flux-radio-segmented][data-checked] {
+    background: var(--club-ink);
+    color: var(--club-card);
+}
+
+.club-settings [data-flux-radio-segmented] svg {
+    color: inherit;
+}
+
+@media (width < 40rem) {
+    .club-settings [data-flux-radio-segmented] {
+        @apply flex-col gap-1 px-2 py-2;
+    }
 }

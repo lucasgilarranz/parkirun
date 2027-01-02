@@ -220,7 +220,7 @@ new class extends Component {
                         {{ __('When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.') }}
                     </flux:text>
 
-                    <flux:button
+                    <flux:button data-club-action="primary"
                         variant="primary"
                         icon="shield-check"
                         icon:variant="outline"
@@ -279,7 +279,7 @@ new class extends Component {
                     </div>
 
                     <div class="flex items-center space-x-3">
-                        <flux:button
+                        <flux:button data-club-action="secondary"
                             variant="outline"
                             class="flex-1"
                             wire:click="resetVerification"
@@ -287,7 +287,7 @@ new class extends Component {
                             {{ __('Back') }}
                         </flux:button>
 
-                        <flux:button
+                        <flux:button data-club-action="primary"
                             variant="primary"
                             class="flex-1"
                             wire:click="confirmTwoFactor"
@@ -322,7 +322,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <flux:button
+                    <flux:button data-club-action="primary"
                         :disabled="$errors->has('setupData')"
                         variant="primary"
                         class="w-full"

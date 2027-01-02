@@ -1,5 +1,4 @@
-<div class="relative mb-6 w-full">
-    <flux:heading size="xl" level="1">{{ __('Settings') }}</flux:heading>
-    <flux:subheading size="lg" class="mb-6">{{ __('Manage your profile and account settings') }}</flux:subheading>
-    <flux:separator variant="subtle" />
-</div>
+<header class="club-track">
+    <h1 class="club-title">{{ __('Settings') }}</h1>
+    <p class="mt-2 max-w-3/4 text-emerald-100">{{ __('Manage your profile and account settings') }}</p>
+</header>

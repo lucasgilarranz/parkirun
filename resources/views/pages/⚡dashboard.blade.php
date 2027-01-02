@@ -244,7 +244,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
 <div class="club">
     @if ($runsView)
-        <h1 class="club-title">My runs</h1>
+        <h1 class="club-title mx-auto w-full max-w-2xl">My runs</h1>
     @else
         @php
             $target = $currentPlayer['target_km'] ?? 0;
@@ -287,7 +287,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="log-run" tabindex="-1" class="club-heading scroll-mt-5">Log a run</h2>
                 @if (! $runsView)
-                    <a href="{{ route('dashboard', ['view' => 'runs']) }}" class="text-sm font-semibold underline">My runs</a>
+                    <a href="{{ route('dashboard', ['view' => 'runs']) }}" data-club-action="secondary">My runs</a>
                 @endif
             </div>
             <form wire:submit="createRun" class="space-y-4">
@@ -299,7 +299,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                     label="Distance (km)"
                     wire:model="runDistance"
                 />
-                <flux:button variant="primary" type="submit" class="w-full">Add run</flux:button>
+                <flux:button data-club-action="primary" variant="primary" type="submit" class="w-full">Add run</flux:button>
             </form>
         </flux:card>
         @if ($runsView)
@@ -320,8 +320,8 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                         wire:model="editingDistance"
                                     />
                                     <div class="flex items-end gap-2 sm:col-span-2">
-                                        <flux:button variant="primary" type="submit" class="w-full">Save</flux:button>
-                                        <flux:button variant="subtle" type="button" wire:click="cancelEditing" class="w-full">
+                                        <flux:button data-club-action="primary" variant="primary" type="submit" class="w-full">Save</flux:button>
+                                        <flux:button data-club-action="secondary" variant="subtle" type="button" wire:click="cancelEditing" class="w-full">
                                             Cancel
                                         </flux:button>
                                     </div>
@@ -333,7 +333,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                         <flux:text class="text-sm text-(--club-muted)!">{{ $run['distance_km'] }} km</flux:text>
                                     </div>
                                     <div class="flex gap-2">
-                                        <flux:button variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
+                                        <flux:button data-club-action="secondary" variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
                                             Edit
                                         </flux:button>
                                     </div>
@@ -345,10 +345,12 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                     @endforelse
                 </div>
 
-                <a class="inline-flex min-h-11 items-center font-semibold underline" href="{{ route('history') }}">Yearly history</a>
-                <flux:button wire:click="$toggle('showPast')" aria-expanded="{{ $showPast ? 'true' : 'false' }}">
-                    {{ $showPast ? 'Hide past runs' : 'Show past runs' }}
-                </flux:button>
+                <div class="flex flex-wrap gap-3">
+                    <flux:button data-club-action="secondary" wire:click="$toggle('showPast')" aria-expanded="{{ $showPast ? 'true' : 'false' }}">
+                        {{ $showPast ? 'Hide past runs' : 'Show past runs' }}
+                    </flux:button>
+                    <a data-club-action="secondary" href="{{ route('history') }}">Yearly history</a>
+                </div>
                 @if ($showPast)
                     <h3 class="font-semibold">Past runs by date · Read only</h3>
                     <ul class="divide-y divide-(--club-line)">
@@ -395,7 +397,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                         label="Closed season target (km)"
                         wire:model="closedSeasonTarget"
                     />
-                    <flux:button variant="primary" type="submit" class="w-full">Save goals</flux:button>
+                    <flux:button data-club-action="primary" variant="primary" type="submit" class="w-full">Save goals</flux:button>
                 </form>
             </flux:card>
         @endif

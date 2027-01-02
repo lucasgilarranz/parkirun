@@ -46,7 +46,7 @@ new class extends Component {
 }; ?>
 
 <div
-    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
+    class="py-6 space-y-6 border shadow-sm rounded-xl border-(--club-line)"
     wire:cloak
     x-data="{ showRecoveryCodes: false }"
 >
@@ -62,7 +62,7 @@ new class extends Component {
 
     <div class="px-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <flux:button
+            <flux:button data-club-action="primary"
                 x-show="!showRecoveryCodes"
                 icon="eye"
                 icon:variant="outline"
@@ -74,7 +74,7 @@ new class extends Component {
                 {{ __('View Recovery Codes') }}
             </flux:button>
 
-            <flux:button
+            <flux:button data-club-action="primary"
                 x-show="showRecoveryCodes"
                 icon="eye-slash"
                 icon:variant="outline"
@@ -87,7 +87,7 @@ new class extends Component {
             </flux:button>
 
             @if (filled($recoveryCodes))
-                <flux:button
+                <flux:button data-club-action="secondary"
                     x-show="showRecoveryCodes"
                     icon="arrow-path"
                     variant="filled"
@@ -112,7 +112,7 @@ new class extends Component {
 
                 @if (filled($recoveryCodes))
                     <div
-                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
+                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-(--club-soft)"
                         role="list"
                         aria-label="{{ __('Recovery codes') }}"
                     >

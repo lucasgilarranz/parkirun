@@ -1,6 +1,6 @@
-<div class="flex items-start max-md:flex-col">
-    <div class="me-10 w-full pb-4 md:w-[220px]">
-        <flux:navlist aria-label="{{ __('Settings') }}">
+<div class="grid items-start gap-5 md:grid-cols-[14rem_minmax(0,1fr)]">
+    <div class="min-w-0">
+        <flux:navlist class="club-settings-nav" aria-label="{{ __('Settings') }}">
             <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
             <flux:navlist.item :href="route('user-password.edit')" wire:navigate>{{ __('Password') }}</flux:navlist.item>
             @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
@@ -10,14 +10,12 @@
         </flux:navlist>
     </div>
 
-    <flux:separator class="md:hidden" />
-
-    <div class="flex-1 self-stretch max-md:pt-6">
-        <flux:heading>{{ $heading ?? '' }}</flux:heading>
+    <flux:card class="club-settings">
+        <flux:heading level="2" size="lg">{{ $heading ?? '' }}</flux:heading>
         <flux:subheading>{{ $subheading ?? '' }}</flux:subheading>
 
         <div class="mt-5 w-full max-w-lg">
             {{ $slot }}
         </div>
-    </div>
+    </flux:card>
 </div>
