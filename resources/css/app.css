@@ -71,15 +71,15 @@ select:focus[data-flux-control] {
 
 /* Keep the running club palette local to the standings and player views. */
 body:has(.club) {
-    --club-ink: #123f35;
-    --club-muted: #4e685f;
-    --club-card: #fffefa;
-    --club-line: #d9e1d7;
-    --club-soft: #e4efe4;
-    --color-accent: #12624e;
+    --club-ink: #10382f;
+    --club-muted: #40594f;
+    --club-card: #fffcf5;
+    --club-line: #ddd3bf;
+    --club-soft: #f3e9d6;
+    --color-accent: #a33e24;
     --color-accent-foreground: white;
     color: var(--club-ink);
-    background: #f7f5ed;
+    background: #f5efdf;
 }
 
 .dark body:has(.club) {
