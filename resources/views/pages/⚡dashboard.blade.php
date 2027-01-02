@@ -14,6 +14,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
     public int $seasonYear = 0;
     public string $seasonLabel = '';
     public string $seasonRange = '';
+    public int $daysLeft = 0;
 
     public array $players = [];
     public array $currentPlayer = [];
@@ -141,6 +142,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         $this->seasonLabel = $stats['season']->label();
         $this->seasonRange = $stats['range']['start']->format('M j').' - '.$stats['range']['end']->format('M j');
 
+        $this->daysLeft = max(0, (int) today()->diffInDays($stats['range']['end']->startOfDay()));
         $this->players = $stats['players'];
         $this->currentPlayer = collect($stats['players'])
             ->firstWhere('id', Auth::id()) ?? [];
@@ -198,9 +200,39 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 ?>
 
 <div class="club">
-    <header>
-        <p class="club-kicker mb-2">{{ $seasonLabel }} · {{ $seasonRange }}</p>
-        <h1 class="club-title">My season</h1>
+    @php
+        $target = $currentPlayer['target_km'] ?? 0;
+        $distance = $currentPlayer['total_km'] ?? 0;
+        $remaining = round(max(0, $target - $distance), 2);
+        $percentage = $currentPlayer['completion_percentage'] ?? 0;
+    @endphp
+
+    <header class="club-track">
+        <h1 class="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-emerald-100">
+            <span class="size-2.5 rounded-full bg-[#ff926e]" aria-hidden="true"></span>
+            My season · {{ $seasonLabel }}
+        </h1>
+        <div class="mt-3 max-w-4/5 sm:max-w-1/2" aria-live="polite" aria-atomic="true">
+            @if ($target > 0)
+                <p class="club-title">{{ $remaining }} km to go</p>
+                <p class="mt-2 text-sm">
+                    @if ($distance >= $target)
+                        <strong>Goal reached!</strong>
+                    @endif
+                    {{ $distance }} of {{ $target }} km · {{ $percentage }}% complete
+                </p>
+                <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+                    <div class="h-full rounded-full bg-[#ff926e]" style="width: {{ min(100, max(0, $percentage)) }}%"></div>
+                </div>
+            @else
+                <p class="club-title">{{ $distance }} km run</p>
+                <p class="mt-2 text-sm">Set a distance in Your goals to see how far you have left.</p>
+            @endif
+        </div>
+        <p class="mt-4 flex flex-wrap gap-x-3 text-sm text-emerald-100">
+            <span>{{ $seasonRange }}</span>
+            <span>{{ $daysLeft ? $daysLeft.' '.Str::plural('day', $daysLeft).' left' : 'Ends today' }}</span>
+        </p>
     </header>
 
     <div class="grid items-start gap-5 md:grid-cols-2">
@@ -220,9 +252,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         </flux:card>
         <flux:card class="space-y-4">
             <h2 class="club-heading">Club progress</h2>
-            @if (! empty($currentPlayer))
-                <p class="text-sm text-(--club-muted)">{{ $currentPlayer['completion_percentage'] }}% complete</p>
-            @endif
+            <p class="text-sm text-(--club-muted)">Percentage of each runner’s goal completed</p>
             <div class="h-40" wire:key="season-chart-{{ hash('sha256', json_encode($barChart, JSON_THROW_ON_ERROR)) }}">
                 <div
                     wire:ignore
