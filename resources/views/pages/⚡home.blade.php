@@ -94,6 +94,13 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
                         <strong>{{ $player['total_km'] }} km run</strong>
                         <span class="text-(--club-muted)">Goal {{ $player['target_km'] }} km</span>
                     </div>
+                    <p class="font-semibold">
+                        @if ($player['target_km'] > 0)
+                            {{ max(0, round($player['target_km'] - $player['total_km'], 2)) }} km left
+                        @else
+                            No goal set
+                        @endif
+                    </p>
                 </flux:card>
             </li>
         @empty
