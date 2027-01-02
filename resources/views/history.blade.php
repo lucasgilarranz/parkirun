@@ -5,7 +5,7 @@
             <p class="mt-3 max-w-3/4 text-emerald-100 sm:max-w-1/2">Your runs from completed calendar years, grouped by season.</p>
         </header>
 
-        <a class="inline-flex min-h-11 items-center justify-self-start font-semibold underline" href="{{ route('dashboard', ['view' => 'runs']) }}">
+        <a class="self-start" data-club-action="secondary" href="{{ route('dashboard', ['view' => 'runs']) }}">
             View my runs by date
         </a>
 
