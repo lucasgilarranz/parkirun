@@ -6,6 +6,7 @@ use App\Models\Run;
 use App\Services\SeasonStatsService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Support\RunnerColors;
 use Livewire\Component;
 
 new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
@@ -153,7 +154,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                 [
                     'label' => 'Completion %',
                     'data' => collect($stats['players'])->pluck('completion_percentage')->values()->all(),
-                    'backgroundColor' => ['#18765e', '#c34b2b'],
+                    'backgroundColor' => RunnerColors::forStandings($this->players),
                     'borderRadius' => 999,
                     'barThickness' => 14,
                 ],
