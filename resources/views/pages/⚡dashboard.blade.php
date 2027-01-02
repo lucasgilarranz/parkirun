@@ -151,14 +151,14 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                 [
                     'label' => 'Completion %',
                     'data' => collect($stats['players'])->pluck('completion_percentage')->values()->all(),
-                    'backgroundColor' => ['#0f766e', '#2563eb'],
+                    'backgroundColor' => ['#18765e', '#c34b2b'],
                     'borderRadius' => 999,
                     'barThickness' => 14,
                 ],
             ],
             'targetLine' => [
                 'value' => $stats['season_progress'],
-                'color' => '#facc15',
+                'color' => '#986409',
                 'width' => 2,
             ],
         ];
@@ -197,75 +197,52 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 };
 ?>
 
-<div class="flex flex-col gap-6">
+<div class="club">
+    <header>
+        <p class="club-kicker mb-2">{{ $seasonLabel }} · {{ $seasonRange }}</p>
+        <h1 class="club-title">My season</h1>
+    </header>
+
+    <div class="grid items-start gap-5 md:grid-cols-2">
         <flux:card class="space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <flux:heading size="lg">Season Snapshot</flux:heading>
-                    <flux:subheading>{{ $seasonLabel }} · {{ $seasonRange }}</flux:subheading>
-                </div>
-                @if (! empty($currentPlayer))
-                    <flux:badge variant="success">
-                        {{ $currentPlayer['completion_percentage'] }}% complete
-                    </flux:badge>
-                @endif
-            </div>
+            <h2 class="club-heading">Log a run</h2>
+            <form wire:submit="createRun" class="space-y-4">
+                <flux:input type="date" name="runDate" label="Date" wire:model="runDate" />
+                <flux:input
+                    type="number"
+                    step="0.1"
+                    name="runDistance"
+                    label="Distance (km)"
+                    wire:model="runDistance"
+                />
+                <flux:button variant="primary" type="submit" class="w-full">Add run</flux:button>
+            </form>
+        </flux:card>
+        <flux:card class="space-y-4">
+            <h2 class="club-heading">Club progress</h2>
+            @if (! empty($currentPlayer))
+                <p class="text-sm text-(--club-muted)">{{ $currentPlayer['completion_percentage'] }}% complete</p>
+            @endif
             <div class="h-40" wire:key="season-chart-{{ hash('sha256', json_encode($barChart, JSON_THROW_ON_ERROR)) }}">
                 <div
                     wire:ignore
                     x-data="chart({ type: 'bar', data: @js($barChart), options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
                     class="h-full"
                 >
-                    <canvas x-ref="canvas" class="h-full w-full"></canvas>
+                    <canvas role="img" aria-label="Season goal completion by runner" x-ref="canvas" class="h-full w-full"></canvas>
                 </div>
             </div>
         </flux:card>
+    </div>
 
-        <div class="grid gap-6 lg:grid-cols-2">
-            <flux:card class="space-y-4">
-                <flux:heading size="lg">Your Goals</flux:heading>
-                <form wire:submit="updateGoals" class="space-y-4">
-                    <flux:input
-                        type="number"
-                        step="0.1"
-                        name="openSeasonTarget"
-                        label="Open season target (km)"
-                        wire:model="openSeasonTarget"
-                    />
-                    <flux:input
-                        type="number"
-                        step="0.1"
-                        name="closedSeasonTarget"
-                        label="Closed season target (km)"
-                        wire:model="closedSeasonTarget"
-                    />
-                    <flux:button variant="primary" type="submit" class="w-full">Save goals</flux:button>
-                </form>
-            </flux:card>
-
-            <flux:card class="space-y-4">
-                <flux:heading size="lg">Log a Run</flux:heading>
-                <form wire:submit="createRun" class="space-y-4">
-                    <flux:input type="date" name="runDate" label="Date" wire:model="runDate" />
-                    <flux:input
-                        type="number"
-                        step="0.1"
-                        name="runDistance"
-                        label="Distance (km)"
-                        wire:model="runDistance"
-                    />
-                    <flux:button variant="primary" type="submit" class="w-full">Add run</flux:button>
-                </form>
-            </flux:card>
-        </div>
-
+    <div class="grid items-start gap-5 lg:grid-cols-2">
         <flux:card class="space-y-4">
-            <flux:heading size="lg">Runs This Season</flux:heading>
+            <h2 class="club-heading">Runs this season</h2>
             <div class="space-y-3">
                 @forelse ($runs as $run)
-                    <div class="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+                    <div class="rounded-2xl border border-(--club-line) p-3">
                         @if ($editingRunId === $run['id'])
-                            <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-3">
+                            <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-2">
                                 <flux:input type="date" name="editingDate" label="Date" wire:model="editingDate" />
                                 <flux:input
                                     type="number"
@@ -274,7 +251,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                     label="Distance (km)"
                                     wire:model="editingDistance"
                                 />
-                                <div class="flex items-end gap-2">
+                                <div class="flex items-end gap-2 sm:col-span-2">
                                     <flux:button variant="primary" type="submit" class="w-full">Save</flux:button>
                                     <flux:button variant="subtle" type="button" wire:click="cancelEditing" class="w-full">
                                         Cancel
@@ -282,10 +259,10 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                                 </div>
                             </form>
                         @else
-                            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <flux:heading size="sm">{{ $run['date'] }}</flux:heading>
-                                    <flux:text class="text-sm text-zinc-500">{{ $run['distance_km'] }} km</flux:text>
+                                    <flux:text class="text-sm text-(--club-muted)!">{{ $run['distance_km'] }} km</flux:text>
                                 </div>
                                 <div class="flex gap-2">
                                     <flux:button variant="subtle" wire:click="startEditing({{ $run['id'] }})">
@@ -306,4 +283,25 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                 @endforelse
             </div>
         </flux:card>
+        <flux:card class="space-y-4">
+            <h2 class="club-heading">Your goals</h2>
+            <form wire:submit="updateGoals" class="space-y-4">
+                <flux:input
+                    type="number"
+                    step="0.1"
+                    name="openSeasonTarget"
+                    label="Open season target (km)"
+                    wire:model="openSeasonTarget"
+                />
+                <flux:input
+                    type="number"
+                    step="0.1"
+                    name="closedSeasonTarget"
+                    label="Closed season target (km)"
+                    wire:model="closedSeasonTarget"
+                />
+                <flux:button variant="primary" type="submit" class="w-full">Save goals</flux:button>
+            </form>
+        </flux:card>
     </div>
+</div>
