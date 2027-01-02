@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\SeasonStatsService;
+use App\Support\RunnerColors;
 use Livewire\Component;
 
 new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
@@ -28,7 +29,7 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
                 [
                     'label' => 'Completion %',
                     'data' => collect($stats['players'])->pluck('completion_percentage')->values()->all(),
-                    'backgroundColor' => ['#18765e', '#c34b2b'],
+                    'backgroundColor' => RunnerColors::forStandings($this->players),
                     'borderRadius' => 999,
                     'barThickness' => 14,
                 ],
@@ -43,18 +44,15 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
         $this->radarChart = [
             'labels' => $stats['radar']['labels'],
             'datasets' => collect($stats['radar']['datasets'])->map(function (array $dataset, int $index) {
-                $palette = [
-                    ['#18765e', 'rgba(24, 118, 94, 0.2)'],
-                    ['#c34b2b', 'rgba(195, 75, 43, 0.2)'],
-                ];
-                $colors = $palette[$index] ?? ['#64748b', 'rgba(100, 116, 139, 0.2)'];
+                // SeasonStatsService emits radar datasets in leaderboard order.
+                $color = $this->barChart['datasets'][0]['backgroundColor'][$index];
 
                 return [
                     'label' => $dataset['label'],
                     'data' => $dataset['data'],
-                    'borderColor' => $colors[0],
-                    'backgroundColor' => $colors[1],
-                    'pointBackgroundColor' => $colors[0],
+                    'borderColor' => $color,
+                    'backgroundColor' => $color.'33',
+                    'pointBackgroundColor' => $color,
                 ];
             })->values()->all(),
         ];
@@ -77,18 +75,15 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
             <li class="min-w-0">
                 <flux:card class="h-full space-y-4">
                     <div class="flex items-center gap-3">
-                        <span @class([
-                            'grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold',
-                            'bg-[#ffac89] text-[#123f35]' => $loop->first,
-                            'bg-(--club-soft)' => ! $loop->first,
-                        ])><span class="sr-only">Rank </span>{{ $player['rank'] }}</span>
+                        <span class="grid size-10 shrink-0 place-items-center rounded-full border-4 text-lg font-bold"
+                            style="border-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}"><span class="sr-only">Rank </span>{{ $player['rank'] }}</span>
                         <h2 class="club-heading">{{ $player['name'] }}</h2>
                     </div>
                     <p class="text-4xl font-bold tracking-tight">
                         {{ $player['completion_percentage'] }}% <span class="text-sm font-medium tracking-normal text-(--club-muted)">complete</span>
                     </p>
                     <div aria-hidden="true" class="h-2 overflow-hidden rounded-full bg-(--club-soft)">
-                        <div class="h-full rounded-full bg-[#18765e] dark:bg-emerald-300" style="width: {{ min(100, max(0, $player['completion_percentage'])) }}%"></div>
+                        <div class="h-full rounded-full" style="background-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}; width: {{ min(100, max(0, $player['completion_percentage'])) }}%"></div>
                     </div>
                     <div class="flex flex-wrap justify-between gap-2 text-sm">
                         <strong>{{ $player['total_km'] }} km run</strong>
@@ -144,7 +139,10 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
             @foreach ($players as $player)
                 <div class="rounded-2xl bg-(--club-soft) p-4 text-sm">
                     <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                        <flux:heading size="sm">{{ $player['name'] }}</flux:heading>
+                        <flux:heading size="sm" class="flex items-center gap-2">
+                            <span aria-hidden="true" class="size-3 shrink-0 rounded-full" style="background-color: {{ $barChart['datasets'][0]['backgroundColor'][$loop->index] }}"></span>
+                            {{ $player['name'] }}
+                        </flux:heading>
                     </div>
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center justify-between gap-x-2">

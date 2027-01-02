@@ -26,10 +26,21 @@ const targetLinePlugin = {
 function chart(config) {
     // Keep Chart.js instances outside Alpine's reactive proxies.
     let instance;
+    let themeObserver;
 
     return {
         init() {
             const { type, data, options } = config;
+
+            const labelColor = () => getComputedStyle(this.$refs.canvas).color;
+            const scales = options.scales;
+            for (const axis of type === 'radar' ? ['r'] : ['x', 'y']) {
+                scales[axis] ??= {};
+                scales[axis].ticks = { ...scales[axis].ticks, color: labelColor };
+            }
+            if (type === 'radar') {
+                scales.r.pointLabels = { color: labelColor };
+            }
 
             instance = new Chart(this.$refs.canvas, {
                 type,
@@ -39,16 +50,20 @@ function chart(config) {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'bottom' },
+                        legend: { position: 'bottom', labels: { color: labelColor } },
                         targetLine: config.targetLine ?? data.targetLine,
                         ...options?.plugins,
                     },
                 },
                 plugins: [targetLinePlugin],
             });
+
+            themeObserver = new MutationObserver(() => instance.update('none'));
+            themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         },
 
         destroy() {
+            themeObserver?.disconnect();
             instance?.destroy();
             instance = null;
         },
