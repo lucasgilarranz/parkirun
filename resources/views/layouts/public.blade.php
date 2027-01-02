@@ -15,11 +15,12 @@
                         variant="subtle"
                         class="hover:bg-zinc-100 dark:hover:bg-zinc-900"
                         x-data
-                        x-on:click="$flux.appearance = $flux.appearance === 'dark' ? 'light' : 'dark'"
-                        aria-label="Toggle theme"
+                        x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'"
+                        aria-label="Dark mode"
+                        x-bind:aria-pressed="$flux.dark ? 'true' : 'false'"
                     >
-                        <flux:icon.sun x-show="$flux.appearance !== 'dark'" class="size-5" />
-                        <flux:icon.moon x-show="$flux.appearance === 'dark'" class="size-5" />
+                        <flux:icon.sun x-show="!$flux.dark" class="size-5" />
+                        <flux:icon.moon x-show="$flux.dark" class="size-5" />
                     </flux:button>
 
                     <flux:dropdown position="bottom" align="end">
