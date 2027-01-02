@@ -17,6 +17,9 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     #[\Livewire\Attributes\Locked]
     public int $submission = 0;
+    #[\Livewire\Attributes\Locked]
+    public bool $runsView = false;
+
     public bool $showPast = false;
     public string $seasonLabel = '';
     public string $seasonRange = '';
@@ -40,6 +43,7 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 
     public function mount(SeasonStatsService $statsService): void
     {
+        $this->runsView = request()->query('view') === 'runs';
         $this->refreshData($statsService);
     }
 
@@ -239,46 +243,52 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
 ?>
 
 <div class="club">
-    @php
-        $target = $currentPlayer['target_km'] ?? 0;
-        $distance = $currentPlayer['total_km'] ?? 0;
-        $remaining = round(max(0, $target - $distance), 2);
-        $percentage = $currentPlayer['completion_percentage'] ?? 0;
-    @endphp
+    @if ($runsView)
+        <h1 class="club-title">My runs</h1>
+    @else
+        @php
+            $target = $currentPlayer['target_km'] ?? 0;
+            $distance = $currentPlayer['total_km'] ?? 0;
+            $remaining = round(max(0, $target - $distance), 2);
+            $percentage = $currentPlayer['completion_percentage'] ?? 0;
+        @endphp
 
-    <header class="club-track">
-        <h1 class="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-emerald-100">
-            <span class="size-2.5 rounded-full bg-[#ff926e]" aria-hidden="true"></span>
-            My season · {{ $seasonLabel }}
-        </h1>
-        <div class="mt-3 max-w-4/5 sm:max-w-1/2" aria-live="polite" aria-atomic="true">
-            @if ($target > 0)
-                <p class="club-title text-balance max-sm:text-2xl!">{{ $remaining }} km to go</p>
-                <p class="mt-2 text-sm">
-                    @if ($distance >= $target)
-                        <strong>Goal reached!</strong>
-                    @endif
-                    {{ $distance }} of {{ $target }} km · <span class="inline-block">{{ $percentage }}% complete</span>
-                </p>
-                <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
-                    <div class="h-full rounded-full bg-[#ff926e]" style="width: {{ min(100, max(0, $percentage)) }}%"></div>
-                </div>
-            @else
-                <p class="club-title">{{ $distance }} km run</p>
-                <p class="mt-2 text-sm">Set a distance in Your goals to see how far you have left.</p>
-            @endif
-        </div>
-        <p class="mt-4 flex flex-wrap gap-x-3 text-sm text-emerald-100">
-            <span>{{ $seasonRange }}</span>
-            <span>{{ $daysLeft ? $daysLeft.' '.Str::plural('day', $daysLeft).' left' : 'Ends today' }}</span>
-        </p>
-    </header>
+        <header class="club-track">
+            <h1 class="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-emerald-100">
+                <span class="size-2.5 rounded-full bg-[#ff926e]" aria-hidden="true"></span>
+                My season · {{ $seasonLabel }}
+            </h1>
+            <div class="mt-3 max-w-4/5 sm:max-w-1/2" aria-live="polite" aria-atomic="true">
+                @if ($target > 0)
+                    <p class="club-title text-balance max-sm:text-2xl!">{{ $remaining }} km to go</p>
+                    <p class="mt-2 text-sm">
+                        @if ($distance >= $target)
+                            <strong>Goal reached!</strong>
+                        @endif
+                        {{ $distance }} of {{ $target }} km · <span class="inline-block">{{ $percentage }}% complete</span>
+                    </p>
+                    <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+                        <div class="h-full rounded-full bg-[#ff926e]" style="width: {{ min(100, max(0, $percentage)) }}%"></div>
+                    </div>
+                @else
+                    <p class="club-title">{{ $distance }} km run</p>
+                    <p class="mt-2 text-sm">Set a distance in Your goals to see how far you have left.</p>
+                @endif
+            </div>
+            <p class="mt-4 flex flex-wrap gap-x-3 text-sm text-emerald-100">
+                <span>{{ $seasonRange }}</span>
+                <span>{{ $daysLeft ? $daysLeft.' '.Str::plural('day', $daysLeft).' left' : 'Ends today' }}</span>
+            </p>
+        </header>
+    @endif
 
-    <div class="grid items-start gap-5 md:grid-cols-2">
+    <div @class(['grid items-start gap-5', 'md:grid-cols-2' => ! $runsView, 'mx-auto w-full max-w-2xl' => $runsView])>
         <flux:card class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 class="club-heading">Log a run</h2>
-                <a href="#my-runs" class="text-sm font-semibold underline">My runs</a>
+                <h2 id="log-run" tabindex="-1" class="club-heading scroll-mt-5">Log a run</h2>
+                @if (! $runsView)
+                    <a href="{{ route('dashboard', ['view' => 'runs']) }}" class="text-sm font-semibold underline">My runs</a>
+                @endif
             </div>
             <form wire:submit="createRun" class="space-y-4">
                 <flux:input type="date" name="runDate" label="Date" wire:model="runDate" />
@@ -292,102 +302,102 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
                 <flux:button variant="primary" type="submit" class="w-full">Add run</flux:button>
             </form>
         </flux:card>
-        <flux:card class="space-y-4">
-            <h2 class="club-heading">Club progress</h2>
-            <p class="text-sm text-(--club-muted)">Percentage of each runner’s goal completed</p>
-            <div class="h-40" wire:key="season-chart-{{ hash('sha256', json_encode($barChart, JSON_THROW_ON_ERROR)) }}">
-                <div
-                    wire:ignore
-                    x-data="chart({ type: 'bar', data: @js($barChart), options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
-                    class="h-full"
-                >
-                    <canvas role="img" aria-label="Season goal completion by runner" x-ref="canvas" class="h-full w-full"></canvas>
-                </div>
-            </div>
-        </flux:card>
-    </div>
-
-    <div class="grid items-start gap-5 lg:grid-cols-2">
-        <flux:card class="space-y-4">
-            <h2 id="my-runs" tabindex="-1" class="club-heading scroll-mt-5">My runs</h2>
-            <p class="text-sm text-(--club-muted)">This season · {{ $seasonRange }}</p>
-            <div class="space-y-3">
-                @forelse ($runs as $run)
-                    <div wire:key="run-{{ $run['id'] }}" class="rounded-2xl border border-(--club-line) p-3">
-                        @if ($editingRunId === $run['id'])
-                            <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-2">
-                                <flux:input type="date" name="editingDate" label="Date" wire:model="editingDate" />
-                                <flux:input
-                                    type="number"
-                                    step="0.1"
-                                    name="editingDistance"
-                                    label="Distance (km)"
-                                    wire:model="editingDistance"
-                                />
-                                <div class="flex items-end gap-2 sm:col-span-2">
-                                    <flux:button variant="primary" type="submit" class="w-full">Save</flux:button>
-                                    <flux:button variant="subtle" type="button" wire:click="cancelEditing" class="w-full">
-                                        Cancel
-                                    </flux:button>
+        @if ($runsView)
+            <flux:card class="space-y-4">
+                <h2 class="club-heading">This season</h2>
+                <p class="text-sm text-(--club-muted)">{{ $seasonRange }}</p>
+                <div class="space-y-3">
+                    @forelse ($runs as $run)
+                        <div wire:key="run-{{ $run['id'] }}" class="rounded-2xl border border-(--club-line) p-3">
+                            @if ($editingRunId === $run['id'])
+                                <form wire:submit="updateRun" class="grid gap-3 sm:grid-cols-2">
+                                    <flux:input type="date" name="editingDate" label="Date" wire:model="editingDate" />
+                                    <flux:input
+                                        type="number"
+                                        step="0.1"
+                                        name="editingDistance"
+                                        label="Distance (km)"
+                                        wire:model="editingDistance"
+                                    />
+                                    <div class="flex items-end gap-2 sm:col-span-2">
+                                        <flux:button variant="primary" type="submit" class="w-full">Save</flux:button>
+                                        <flux:button variant="subtle" type="button" wire:click="cancelEditing" class="w-full">
+                                            Cancel
+                                        </flux:button>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <flux:heading size="sm">{{ $run['date'] }}</flux:heading>
+                                        <flux:text class="text-sm text-(--club-muted)!">{{ $run['distance_km'] }} km</flux:text>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <flux:button variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
+                                            Edit
+                                        </flux:button>
+                                    </div>
                                 </div>
-                            </form>
-                        @else
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div>
-                                    <flux:heading size="sm">{{ $run['date'] }}</flux:heading>
-                                    <flux:text class="text-sm text-(--club-muted)!">{{ $run['distance_km'] }} km</flux:text>
-                                </div>
-                                <div class="flex gap-2">
-                                    <flux:button variant="subtle" aria-label="Edit run on {{ $run['date'] }}, {{ $run['distance_km'] }} km" wire:click="startEditing({{ $run['id'] }})">
-                                        Edit
-                                    </flux:button>
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                @empty
-                    <flux:text>No runs logged this season yet.</flux:text>
-                @endforelse
-            </div>
-
-            <flux:button wire:click="$toggle('showPast')" aria-expanded="{{ $showPast ? 'true' : 'false' }}">
-                {{ $showPast ? 'Hide past runs' : 'Show past runs' }}
-            </flux:button>
-            @if ($showPast)
-                <h3 class="font-semibold">Past seasons · Read only</h3>
-                <a class="inline-block underline" href="{{ route('history') }}">Yearly summaries</a>
-                <ul class="divide-y divide-(--club-line)">
-                    @forelse ($this->pastRuns as $past)
-                        <li class="flex flex-wrap justify-between gap-2 py-3">
-                            <time>{{ $past->date->toDateString() }}</time>
-                            <strong>{{ (float) $past->distance_km }} km</strong>
-                        </li>
+                            @endif
+                        </div>
                     @empty
-                        <li>No past runs yet.</li>
+                        <flux:text>No runs logged this season yet.</flux:text>
                     @endforelse
-                </ul>
-                {{ $this->pastRuns->links() }}
-            @endif
-        </flux:card>
-        <flux:card class="space-y-4">
-            <h2 class="club-heading">Your goals</h2>
-            <form wire:submit="updateGoals" class="space-y-4">
-                <flux:input
-                    type="number"
-                    step="0.1"
-                    name="openSeasonTarget"
-                    label="Open season target (km)"
-                    wire:model="openSeasonTarget"
-                />
-                <flux:input
-                    type="number"
-                    step="0.1"
-                    name="closedSeasonTarget"
-                    label="Closed season target (km)"
-                    wire:model="closedSeasonTarget"
-                />
-                <flux:button variant="primary" type="submit" class="w-full">Save goals</flux:button>
-            </form>
-        </flux:card>
+                </div>
+
+                <a class="inline-flex min-h-11 items-center font-semibold underline" href="{{ route('history') }}">Yearly history</a>
+                <flux:button wire:click="$toggle('showPast')" aria-expanded="{{ $showPast ? 'true' : 'false' }}">
+                    {{ $showPast ? 'Hide past runs' : 'Show past runs' }}
+                </flux:button>
+                @if ($showPast)
+                    <h3 class="font-semibold">Past runs by date · Read only</h3>
+                    <ul class="divide-y divide-(--club-line)">
+                        @forelse ($this->pastRuns as $past)
+                            <li class="flex flex-wrap justify-between gap-2 py-3">
+                                <time>{{ $past->date->toDateString() }}</time>
+                                <strong>{{ (float) $past->distance_km }} km</strong>
+                            </li>
+                        @empty
+                            <li>No past runs yet.</li>
+                        @endforelse
+                    </ul>
+                    {{ $this->pastRuns->links() }}
+                @endif
+            </flux:card>
+        @else
+            <flux:card class="space-y-4">
+                <h2 class="club-heading">Club progress</h2>
+                <p class="text-sm text-(--club-muted)">Percentage of each runner’s goal completed</p>
+                <div class="h-40" wire:key="season-chart-{{ hash('sha256', json_encode($barChart, JSON_THROW_ON_ERROR)) }}">
+                    <div
+                        wire:ignore
+                        x-data="chart({ type: 'bar', data: @js($barChart), options: { indexAxis: 'y', scales: { x: { min: 0, max: 100 } } } })"
+                        class="h-full"
+                    >
+                        <canvas role="img" aria-label="Season goal completion by runner" x-ref="canvas" class="h-full w-full"></canvas>
+                    </div>
+                </div>
+            </flux:card>
+            <flux:card class="space-y-4">
+                <h2 class="club-heading">Your goals</h2>
+                <form wire:submit="updateGoals" class="space-y-4">
+                    <flux:input
+                        type="number"
+                        step="0.1"
+                        name="openSeasonTarget"
+                        label="Open season target (km)"
+                        wire:model="openSeasonTarget"
+                    />
+                    <flux:input
+                        type="number"
+                        step="0.1"
+                        name="closedSeasonTarget"
+                        label="Closed season target (km)"
+                        wire:model="closedSeasonTarget"
+                    />
+                    <flux:button variant="primary" type="submit" class="w-full">Save goals</flux:button>
+                </form>
+            </flux:card>
+        @endif
     </div>
 </div>

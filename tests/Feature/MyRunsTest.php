@@ -22,7 +22,7 @@ class MyRunsTest extends TestCase
         $current = Run::factory()->for($player)->create(['date' => '2026-07-01']);
         $foreign = Run::factory()->create(['date' => '2026-07-02']);
 
-        Livewire::actingAs($player)->test('pages::dashboard')
+        Livewire::actingAs($player)->withQueryParams(['view' => 'runs'])->test('pages::dashboard')
             ->assertSee('2026-07-01')->assertDontSee('2026-06-30')
             ->set('showPast', true)->assertSee('2026-06-30')->assertDontSee('2026-06-27')
             ->assertDontSee('2026-07-02')->assertDontSee('Delete');
@@ -50,7 +50,7 @@ class MyRunsTest extends TestCase
         $this->travelTo(now()->setDate(2026, 6, 30));
         $player = User::factory()->create();
         $run = Run::factory()->for($player)->create(['date' => '2026-01-01', 'distance_km' => 5.25]);
-        $page = Livewire::actingAs($player)->test('pages::dashboard')->call('startEditing', $run->id);
+        $page = Livewire::actingAs($player)->withQueryParams(['view' => 'runs'])->test('pages::dashboard')->call('startEditing', $run->id);
         foreach (['2025-12-31', '2026-07-01', '2026-06-30 23:00:00'] as $date) {
             $page->set('editingDate', $date)->call('updateRun')->assertHasErrors('editingDate');
         }
@@ -75,10 +75,21 @@ class MyRunsTest extends TestCase
         $this->assertEquals(7, $run->refresh()->distance_km);
     }
 
+    public function test_my_runs_is_a_private_dashboard_view_with_logging_above_the_list(): void
+    {
+        $url = route('dashboard', ['view' => 'runs']);
+        $this->get($url)->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create());
+        $this->get($url)->assertOk()->assertSeeTextInOrder(['Add run', 'This season', 'Show past runs'])
+            ->assertDontSeeText('Club progress')->assertDontSeeText('Your goals');
+        $this->get(route('dashboard'))->assertSeeText('Club progress')->assertSeeText('Your goals')
+            ->assertDontSeeText('Show past runs');
+    }
+
     public function test_empty_lists_and_repeated_add_submission(): void
     {
         $player = User::factory()->create();
-        $page = Livewire::actingAs($player)->test('pages::dashboard')
+        $page = Livewire::actingAs($player)->withQueryParams(['view' => 'runs'])->test('pages::dashboard')
             ->assertSee('No runs logged this season yet.')->set('showPast', true)->assertSee('No past runs yet.')
             ->set('runDate', today()->toDateString())->set('runDistance', '4');
         $snapshot = clone $page;
