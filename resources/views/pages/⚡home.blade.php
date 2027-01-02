@@ -20,7 +20,7 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
         $stats = $statsService->seasonStats($season, $year);
 
         $this->seasonLabel = $stats['season']->label();
-        $this->seasonRange = $stats['range']['start']->format('M j').' - '.$stats['range']['end']->format('M j');
+        $this->seasonRange = $stats['range']['start']->format('M j').' - '.$stats['range']['end']->format('M j, Y');
         $this->players = $stats['players'];
 
         $this->barChart = [
@@ -66,7 +66,11 @@ new #[\Livewire\Attributes\Layout('layouts.public')] class extends Component
             <span class="size-2.5 rounded-full bg-[#ff926e]" aria-hidden="true"></span>
             {{ $seasonLabel }}
         </p>
-        <h1 class="club-title my-2 max-w-4/5">Club standings</h1>
+        <h1 class="club-title my-2 flex items-center gap-1 sm:gap-2">
+            <x-app-logo-icon class="-ml-2 size-11 sm:-ml-3 sm:size-16" />
+            <span class="font-black italic tracking-tighter">Parki <span class="text-[#ffac89]">Run</span></span>
+            <span class="sr-only">season standings</span>
+        </h1>
         <p class="text-sm text-emerald-100">{{ $seasonRange }}</p>
     </section>
 
