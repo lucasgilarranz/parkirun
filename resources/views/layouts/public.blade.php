@@ -5,12 +5,18 @@
     </head>
     <body class="min-h-screen bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
         <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold" wire:navigate>
+            <a href="{{ route('home') }}" class="flex items-center gap-1 font-semibold sm:gap-2" wire:navigate>
                 <x-app-logo-icon class="size-8" />
-                <span>ParkiRun</span>
+                <span class="max-sm:sr-only">Parki Run</span>
             </a>
             @if (Route::has('login'))
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1 sm:gap-2">
+                    @guest
+                        <a href="{{ route('login') }}" wire:navigate
+                            class="inline-flex min-h-11 items-center rounded-full bg-[#123f35] px-4 text-sm font-bold text-[#fff9e9] hover:underline dark:bg-[#ffac89] dark:text-[#123f35]">
+                            Log in
+                        </a>
+                    @endguest
                     <flux:button
                         variant="subtle"
                         class="hover:bg-zinc-100 dark:hover:bg-zinc-900"
