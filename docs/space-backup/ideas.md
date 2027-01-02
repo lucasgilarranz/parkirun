@@ -1,0 +1,29 @@
+# Dated product feedback and ideas
+
+Source: working Product Feedback & Ideas page, captured 2027-01-02, 20:34 CET. Entries are dated product guidance and proposals, not automatic approvals. Private source links and internal coordination omitted.
+
+## 2 January 2027 — Initial feedback
+
+Initial feedback carried forward from earlier discussion: make run management easier (add/remove and consider ordering where useful); prioritize GPS distance recording before storing full routes. Preserve existing competition rules. Reconcile with existing sprint and GPS ticket PRK-47.
+
+## 2 January 2027, 20:22 CET — GPS MVP scope refinement
+
+Project owner would really like to see GPS working. Agreed direction: a small, mobile-first run recorder with Start/Stop, live distance, and a review step before saving the run. Keep manual logging available as a fallback. Test real-world GPS reliability, permissions and foreground PWA limitations (including screen lock) before expanding scope. Defer route maps, persistent route storage and deeper analysis. Preserve existing competition rules.
+
+## 2 January 2027 — Product purpose and design principles
+
+Parki Run is a season-long friendly running challenge built around personal distance goals and head-to-head progress by completion percentage. Prioritize motivation, clear progress and effortless run logging; preserve the existing competition rules and avoid turning it into an overly complicated fitness tracker.
+
+## 2 January 2027 — Core positioning refinement
+
+**Your own goal. A shared challenge.** Parki Run brings runners of different abilities together in friendly competition. Everyone sets their own season distance target and competes based on percentage progress toward that target, rather than absolute distance or speed. The golf handicap analogy explains the spirit of the concept internally, but need not appear in branding. Prioritize personal challenge, shared motivation and inclusive competition. This is product positioning guidance, not a change to existing rules or new implementation/release approval.
+
+## 2 January 2027 — FIFA-inspired Performance Radar
+
+Project owner's inspiration for the existing spider graph is the FIFA player profile: each runner has a distinctive set of attributes and strengths that evolve over the season. Explore meaningful measures such as consistency, endurance and training frequency, with transparent definitions and sufficient data. Show individual development and differences in running style rather than a single overall rating. Keep radar statistics entirely separate from competition rankings, which remain based on percentage of personal season distance target. Reconcile with existing Performance Radar backlog; avoid duplicate tickets. This is feedback, not new implementation or release approval.
+
+## 2 January 2027 — Future ideas: leaderboard, invitations and leagues
+
+Project owner envisages a football league-table-style leaderboard: rank by percentage of personal season goal completed, with supporting columns for total kilometres, personal target and number of runs. Keep supporting stats separate from ranking and design a readable mobile layout.
+
+Explore invite-only self-registration first, allowing a few friends to create accounts and join the existing challenge without opening public registration. Longer term, explore user-created private groups/leagues, with invitation links or join codes, separate membership and leaderboards, and appropriate permissions. Consider whether a runner can join multiple leagues and reuse run logs; these are open design questions, not settled requirements. Preserve current competition rules and existing data. Reconcile against backlog, avoid duplicate tickets; future ideas only, no implementation or release approval.
