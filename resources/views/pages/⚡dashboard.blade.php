@@ -214,12 +214,12 @@ new #[\Livewire\Attributes\Layout('layouts.app')] class extends Component
         </h1>
         <div class="mt-3 max-w-4/5 sm:max-w-1/2" aria-live="polite" aria-atomic="true">
             @if ($target > 0)
-                <p class="club-title">{{ $remaining }} km to go</p>
+                <p class="club-title text-balance max-sm:text-2xl!">{{ $remaining }} km to go</p>
                 <p class="mt-2 text-sm">
                     @if ($distance >= $target)
                         <strong>Goal reached!</strong>
                     @endif
-                    {{ $distance }} of {{ $target }} km · {{ $percentage }}% complete
+                    {{ $distance }} of {{ $target }} km · <span class="inline-block">{{ $percentage }}% complete</span>
                 </p>
                 <div class="mt-3 h-2 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
                     <div class="h-full rounded-full bg-[#ff926e]" style="width: {{ min(100, max(0, $percentage)) }}%"></div>
